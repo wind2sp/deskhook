@@ -150,6 +150,7 @@ object Transfer {
             }
             ok
         } catch (e: Exception) {
+            android.util.Log.w("Deskhook", "upload failed: ${item.name}", e)
             false
         }
     }
