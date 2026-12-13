@@ -6,11 +6,20 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from collections import OrderedDict, deque
 
 DEFAULT_SETTINGS = {"clip_share": True, "toast": True, "dismiss_on_phone": False, "muted_pkgs": [], "sms_log_days": 30}
 CLIP_MAX = 1024 * 1024
+
+
+def norm_num(num: str) -> str:
+    """전화번호 비교용: 숫자만, +82 → 0."""
+    d = re.sub(r"\D", "", num or "")
+    if d.startswith("82") and len(d) > 9:
+        d = "0" + d[2:]
+    return d
 
 
 def text_hash(s: str) -> str:
@@ -30,7 +39,11 @@ class GroupState:
         self.active_pc = ""
         self.phone: dict = {}
         self.sms_in: "OrderedDict[str, dict]" = OrderedDict()   # 받은 문자(문자 앱 알림에서). 이 PC 메모리에만
-        self.clip_recent: deque = deque(maxlen=5)               # 최근 함께 쓴 클립보드. 디스크에 저장하지 않는다
+        self.clip_recent: deque = deque(maxlen=5)
+        self.sms_hist: "OrderedDict[str, dict]" = OrderedDict()  # 폰 문자함(READ_SMS 있을 때). 메모리에만
+        self.has_hist = False                                   # 폰이 문자함을 보내 줬나
+        self.contacts: dict[str, str] = {}                      # 정규화 번호 → 이름
+        self.contact_list: list[tuple[str, str]] = []           # (이름, 번호) 찾기용               # 최근 함께 쓴 클립보드. 디스크에 저장하지 않는다
         self._seen_clips: deque = deque(maxlen=50)
         self._last_clip_hash = ""          # 마지막으로 이 PC 클립보드에 넣었거나 보낸 내용
 
@@ -63,6 +76,23 @@ class GroupState:
             self.notifs[key] = {k: m.get(k) for k in ("key", "app", "pkg", "title", "text", "time", "sms_from")}
             self._keep_sms(self.notifs[key])
             return "toast" if new and self.should_toast() else None
+        elif t == "sms_history":
+            if m.get("first"):
+                self.sms_hist.clear()
+            self.has_hist = True
+            self._add_hist(m.get("items"))
+        elif t == "sms_new":
+            self.has_hist = True
+            self._add_hist(m.get("items"))
+        elif t == "contacts":
+            self.contacts, self.contact_list = {}, []
+            for c in m.get("items") or []:
+                name = str(c.get("n") or "").strip()
+                for num in c.get("p") or []:
+                    k = norm_num(str(num))
+                    if name and k:
+                        self.contacts.setdefault(k, name)
+                        self.contact_list.append((name, str(num)))
         elif t == "notif_removed":
             self.notifs.pop(m.get("key"), None)
         elif t == "clip":
@@ -120,6 +150,17 @@ class GroupState:
         self._remember_clip()
 
     # ---------------------------------------------------------------- 판단
+    def _add_hist(self, items):
+        for it in items or []:
+            if it.get("id") and it.get("addr"):
+                self.sms_hist[str(it["id"])] = {"addr": str(it["addr"]), "body": str(it.get("body") or ""),
+                                                "time": int(it.get("time") or 0), "dir": "out" if it.get("dir") == "out" else "in"}
+        while len(self.sms_hist) > 5000:
+            self.sms_hist.popitem(last=False)
+
+    def name_for(self, num: str) -> str:
+        return self.contacts.get(norm_num(num), "")
+
     def _keep_sms(self, n: dict):
         """문자 앱 알림을 받은 문자로 남긴다(알림을 지워도 대화에는 남게). 최근 200개."""
         if not n.get("sms_from") or not n.get("text"):

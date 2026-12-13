@@ -160,7 +160,7 @@
   "sms.new": "새 문자",
   "sms.body_hint": "문자 입력",
   "sms.enter_hint": "Enter로 보내기 · Shift+Enter 줄바꿈",
-  "sms.in_note": "Deskhook이 켜져 있을 때 받은 문자만 보여요.",
+  "sms.in_note": "Deskhook이 켜져 있을 때 받은 문자만 보여요. 폰 앱에서 '문자 기록 읽기'를 허용하면 이전 문자도 보여요.",
   "files.send_btn": "파일 보내기…",
   "files.open": "열기",
   "clip.recent": "최근 함께 쓴 내용",
@@ -175,5 +175,8 @@
   "card.pcs": "PC {n}대",
   "card.pcs_here": "PC {n}대 · 이 PC 사용 중",
   "card.connect": "폰 연결하기",
-  "card.connect_hint": "6자리 코드로 연결해요"
+  "card.connect_hint": "6자리 코드로 연결해요",
+  "sms.hist_note": "폰 문자함의 최근 {d}일 문자예요.",
+  "sms.find": "이름·번호·내용 찾기",
+  "sms.to_hint2": "이름이나 번호"
 }

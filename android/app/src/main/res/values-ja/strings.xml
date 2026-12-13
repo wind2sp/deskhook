@@ -78,6 +78,10 @@
     <string name="perm_notif_access_hint">スマホの通知をPCに表示します</string>
     <string name="perm_sms">SMS送信</string>
     <string name="perm_sms_hint">PCで書いたSMSをこのスマホから送ります</string>
+    <string name="perm_read_sms">SMS履歴の読み取り</string>
+    <string name="perm_read_sms_hint">PCで以前のメッセージや会話を見られます</string>
+    <string name="perm_contacts">連絡先の読み取り</string>
+    <string name="perm_contacts_hint">PCのメッセージ画面に名前を表示し、名前で検索できます</string>
     <string name="perm_post">通知の表示</string>
     <string name="perm_post_hint">接続状態と受け取ったファイルを知らせます</string>
     <string name="perm_battery">バッテリー最適化の対象外</string>
@@ -85,4 +89,13 @@
 
     <string name="footer">バージョン %1$s · スマホID %2$s</string>
     <string name="footer_lan_note">同じWi-Fi内だけでやり取りします。公共のWi-Fiでは使わないでください。</string>
+    <string name="ch_clip">PCでコピーした内容</string>
+    <string name="clip_from_pc_title">%1$s でコピー · タップしてスマホに貼り付け</string>
+    <string name="clip_set_done">スマホのクリップボードに入れました。貼り付けられます</string>
+    <string name="update_title">Deskhook の新しいバージョン %1$s</string>
+    <string name="update_text">タップすると %1$s から受け取ってインストールします</string>
+    <string name="update_button">新しいバージョン %1$s をインストール</string>
+    <string name="update_downloading">%1$s から新しいバージョンを受信中…</string>
+    <string name="update_failed">アップデートを受け取れませんでした。PCが接続されているか確認してください</string>
+    <string name="update_allow_install">Deskhook に「この提供元のアプリを許可」してから、もう一度タップしてください</string>
 </resources>

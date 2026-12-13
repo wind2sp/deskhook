@@ -31,7 +31,7 @@ PORT = 47800
 UDP_PORT = 47801
 CODE_TTL = 300
 PHONE_MESSAGES = ("snapshot", "notif", "notif_removed", "clip", "sms_log", "settings", "peers", "active_pc",
-                  "file_log", "unpaired")
+                  "file_log", "unpaired", "sms_history", "sms_new", "contacts")
 
 
 def safe_name(name) -> str:
@@ -217,7 +217,11 @@ class Bridge:
         return tok, dev
 
     async def h_root(self, request):
-        return web.json_response({"pb": 1, "name": socket.gethostname(), "id": self.cfg["pc_id"]})
+        info = {"pb": 1, "name": socket.gethostname(), "id": self.cfg["pc_id"]}
+        if self.apk_path and Path(self.apk_path).is_file():
+            from . import __version__
+            info["apk"] = __version__        # 이 PC가 품은 폰 앱 버전(폰 앱 자동 업데이트)
+        return web.json_response(info)
 
     async def h_pair(self, request):
         now = time.time()

@@ -160,7 +160,7 @@
   "sms.new": "新規メッセージ",
   "sms.body_hint": "メッセージを入力",
   "sms.enter_hint": "Enterで送信 · Shift+Enterで改行",
-  "sms.in_note": "Deskhook の起動中に受信したメッセージだけが表示されます。",
+  "sms.in_note": "Deskhook の起動中に受信したメッセージだけが表示されます。スマホアプリで「SMS履歴の読み取り」を許可すると以前のものも表示されます。",
   "files.send_btn": "ファイルを送る…",
   "files.open": "開く",
   "clip.recent": "最近共有した内容",
@@ -175,5 +175,8 @@
   "card.pcs": "PC {n} 台",
   "card.pcs_here": "PC {n} 台 · このPCを使用中",
   "card.connect": "スマホを接続",
-  "card.connect_hint": "6桁のコードで接続"
+  "card.connect_hint": "6桁のコードで接続",
+  "sms.hist_note": "スマホの受信箱にある直近{d}日のメッセージです。",
+  "sms.find": "名前・番号・内容で検索",
+  "sms.to_hint2": "名前または番号"
 }

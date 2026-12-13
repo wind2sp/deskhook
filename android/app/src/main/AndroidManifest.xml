@@ -16,6 +16,11 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- PC에서 쓴 문자 보내기(직접 설치하는 앱이라 심사 없이 사용) -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- 폰 문자함과 연락처를 PC 문자 화면에 보여 주기 -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- 폰 앱 업데이트: 연결된 PC에서 받은 새 APK 설치 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
@@ -56,6 +61,15 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@style/Theme.PB.Invisible" />
+
+        <!-- 폰 앱 업데이트 받기·설치 -->
+        <activity
+            android:name=".UpdateActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.PB.Translucent" />
 
         <!-- 공유하기 받기 -->
         <activity

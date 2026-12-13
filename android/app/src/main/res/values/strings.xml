@@ -81,6 +81,10 @@
     <string name="perm_notif_access_hint">폰 알림을 PC에 보여 줘요</string>
     <string name="perm_sms">문자 보내기</string>
     <string name="perm_sms_hint">PC에서 쓴 문자를 이 폰으로 보내요</string>
+    <string name="perm_read_sms">문자 기록 읽기</string>
+    <string name="perm_read_sms_hint">PC에서 이전 문자와 대화를 볼 수 있어요</string>
+    <string name="perm_contacts">연락처 읽기</string>
+    <string name="perm_contacts_hint">PC 문자 화면에 이름을 보여 주고 이름으로 찾아요</string>
     <string name="perm_post">알림 표시</string>
     <string name="perm_post_hint">연결 상태와 받은 파일을 알려 줘요</string>
     <string name="perm_battery">배터리 최적화 제외</string>
@@ -88,4 +92,13 @@
 
     <string name="footer">버전 %1$s · 폰 id %2$s</string>
     <string name="footer_lan_note">같은 Wi-Fi 안에서만 주고받아요. 공용 Wi-Fi에서는 쓰지 마세요.</string>
+    <string name="ch_clip">PC에서 복사한 글</string>
+    <string name="clip_from_pc_title">%1$s에서 복사함 · 눌러서 폰에 붙여넣기</string>
+    <string name="clip_set_done">폰 클립보드에 넣었어요. 이제 붙여넣을 수 있어요</string>
+    <string name="update_title">Deskhook 새 버전 %1$s</string>
+    <string name="update_text">눌러서 %1$s에서 받아 설치해요</string>
+    <string name="update_button">새 버전 %1$s 설치</string>
+    <string name="update_downloading">%1$s에서 새 버전을 받는 중…</string>
+    <string name="update_failed">업데이트를 받지 못했어요. PC가 연결돼 있는지 확인해 주세요</string>
+    <string name="update_allow_install">Deskhook에 \'이 출처의 앱 설치\'를 허용한 뒤 다시 눌러 주세요</string>
 </resources>

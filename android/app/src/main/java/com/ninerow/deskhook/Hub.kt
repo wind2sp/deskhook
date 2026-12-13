@@ -55,6 +55,7 @@ object Hub : PcLink.Events {
         Store.clip()?.let { dedupe.restore(it.optString("id"), it.optString("text")) }
         SmsSender.init(app)
         failInterruptedSms()
+        Inbox.watch(app)
         timer.scheduleWithFixedDelay({ recomputeActive() }, 5, 5, TimeUnit.SECONDS)
         timer.scheduleWithFixedDelay({ io.execute { refindMovedPcs() } }, 60, 60, TimeUnit.SECONDS)
         inited = true
@@ -103,6 +104,11 @@ object Hub : PcLink.Events {
     private fun linkFor(id: String): PcLink = links.getOrPut(id) { PcLink(id, timer, this) }
 
     fun kickAll() = links.values.forEach { it.kick() }
+
+    /** 문자·연락처 권한을 막 받았을 때 연결된 PC 모두에 기록을 다시 보낸다. */
+    fun resendInbox() {
+        for (l in links.values) if (l.online) io.execute { Inbox.sendAll(l) { stamp(it) } }
+    }
 
     fun isOnline(id: String): Boolean = links[id]?.online == true
 
@@ -185,6 +191,8 @@ object Hub : PcLink.Events {
         Store.touchPc(link.pcId, System.currentTimeMillis())
         link.send(stamp(hello()))
         link.send(stamp(snapshot()))
+        io.execute { Inbox.sendAll(link) { stamp(it) } }
+        Store.pc(link.pcId)?.let { pc -> io.execute { AppUpdate.check(pc) } }
         broadcastPeers(except = link.pcId)
         changed()
     }
@@ -256,20 +264,27 @@ object Hub : PcLink.Events {
         }
         if (!dedupe.acceptIncoming(id, text)) return
         Store.setClip(id, text, origin)
-        setPhoneClipboard(text)
+        setPhoneClipboard(text, Store.pc(origin)?.name ?: Store.pc(pcId)?.name ?: "PC")
         broadcast(Proto.msg("clip", "id" to id, "text" to text, "origin" to origin), except = origin)
         changed()
     }
 
-    /** 폰 클립보드에 쓰기(뒤에서도 쓰기는 된다. 읽기만 막힘). */
-    private fun setPhoneClipboard(text: String) {
+    /**
+     * 폰 클립보드에 쓰기. 안드로이드 10+는 뒤에 있는 앱의 쓰기를 오류 없이 무시한다(가상 폰에서 확인).
+     * 그래서 앱이 앞에 있으면 바로 쓰고, 아니면 알림을 띄워 누르면 넣게 한다(Notify.pcClip).
+     */
+    private fun setPhoneClipboard(text: String, pcName: String) {
         main.post {
+            val st = android.app.ActivityManager.RunningAppProcessInfo()
+            android.app.ActivityManager.getMyMemoryState(st)
+            val front = st.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
             try {
                 val cm = app.getSystemService(ClipboardManager::class.java)
                 cm?.setPrimaryClip(ClipData.newPlainText(app.getString(R.string.app_name), text))
             } catch (e: Exception) {
-                // 일부 기기에서 거절될 수 있음 — 무시
+                android.util.Log.w("Deskhook", "setPrimaryClip failed", e)
             }
+            if (!front) Notify.pcClip(app, text, pcName)
         }
     }
 

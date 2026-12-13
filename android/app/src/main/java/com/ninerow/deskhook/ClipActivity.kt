@@ -10,6 +10,11 @@ import android.widget.Toast
  * 고정 알림의 「PC로 클립보드」가 이 화면을 잠깐 띄워 초점을 얻은 순간 한 번 읽고 보낸 뒤 닫는다.
  */
 class ClipActivity : Activity() {
+    companion object {
+        /** PC에서 온 글을 폰 클립보드에 넣기(알림을 눌렀을 때). */
+        const val ACTION_SET = "com.ninerow.deskhook.SET_CLIP"
+    }
+
     private var done = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,10 +26,30 @@ class ClipActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus || done) return
         done = true
-        Toast.makeText(this, sendClipboard(), Toast.LENGTH_SHORT).show()
+        val msg = if (intent?.action == ACTION_SET) setFromPc() else sendClipboard()
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        done = false
+    }
+
+    private fun setFromPc(): String {
+        val text = Store.clip()?.optString("text").orEmpty()
+        Notify.cancelClip(this)
+        if (text.isEmpty()) return getString(R.string.clip_empty)
+        return try {
+            getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.app_name), text))
+            getString(R.string.clip_set_done)
+        } catch (e: Exception) {
+            getString(R.string.clip_empty)
+        }
     }
 
     private fun sendClipboard(): String {

@@ -78,6 +78,10 @@
     <string name="perm_notif_access_hint">在电脑上显示手机通知</string>
     <string name="perm_sms">发送短信</string>
     <string name="perm_sms_hint">用这部手机发送在电脑上写的短信</string>
+    <string name="perm_read_sms">读取短信记录</string>
+    <string name="perm_read_sms_hint">可在电脑上查看以前的短信和对话</string>
+    <string name="perm_contacts">读取通讯录</string>
+    <string name="perm_contacts_hint">在电脑短信页面显示姓名并可按姓名搜索</string>
     <string name="perm_post">显示通知</string>
     <string name="perm_post_hint">显示连接状态和收到的文件</string>
     <string name="perm_battery">不进行电池优化</string>
@@ -85,4 +89,13 @@
 
     <string name="footer">版本 %1$s · 手机 ID %2$s</string>
     <string name="footer_lan_note">仅在同一 Wi-Fi 内传输。请勿在公共 Wi-Fi 下使用。</string>
+    <string name="ch_clip">在电脑上复制的内容</string>
+    <string name="clip_from_pc_title">已在 %1$s 复制 · 点按即可在手机上粘贴</string>
+    <string name="clip_set_done">已放入手机剪贴板，现在可以粘贴</string>
+    <string name="update_title">Deskhook 新版本 %1$s</string>
+    <string name="update_text">点按即可从 %1$s 下载并安装</string>
+    <string name="update_button">安装新版本 %1$s</string>
+    <string name="update_downloading">正在从 %1$s 下载新版本…</string>
+    <string name="update_failed">未能获取更新。请确认电脑已连接</string>
+    <string name="update_allow_install">请允许 Deskhook 安装应用，然后再点按一次</string>
 </resources>

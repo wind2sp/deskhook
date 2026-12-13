@@ -79,6 +79,10 @@
     <string name="perm_notif_access_hint">Shows phone notifications on the PC</string>
     <string name="perm_sms">Send SMS</string>
     <string name="perm_sms_hint">Sends texts written on the PC from this phone</string>
+    <string name="perm_read_sms">Read SMS</string>
+    <string name="perm_read_sms_hint">Lets the PC show earlier messages and conversations</string>
+    <string name="perm_contacts">Read contacts</string>
+    <string name="perm_contacts_hint">Shows names in the PC messages screen and lets you search by name</string>
     <string name="perm_post">Show notifications</string>
     <string name="perm_post_hint">Shows connection status and received files</string>
     <string name="perm_battery">Battery optimization exemption</string>
@@ -86,4 +90,13 @@
 
     <string name="footer">Version %1$s · phone id %2$s</string>
     <string name="footer_lan_note">Works only inside the same Wi-Fi. Do not use on public Wi-Fi.</string>
+    <string name="ch_clip">Copied on PC</string>
+    <string name="clip_from_pc_title">Copied on %1$s · tap to paste on this phone</string>
+    <string name="clip_set_done">Added to the phone clipboard. You can paste it now</string>
+    <string name="update_title">Deskhook %1$s is available</string>
+    <string name="update_text">Tap to download it from %1$s and install</string>
+    <string name="update_button">Install version %1$s</string>
+    <string name="update_downloading">Downloading the new version from %1$s…</string>
+    <string name="update_failed">Couldn\'t get the update. Check that the PC is connected</string>
+    <string name="update_allow_install">Allow Deskhook to install apps, then tap again</string>
 </resources>

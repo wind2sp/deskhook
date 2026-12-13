@@ -71,6 +71,8 @@ class MainActivity : Activity() {
     }
 
     // ================================================================ 화면 짜기
+    private lateinit var updateBtn: TextView
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun text(s: CharSequence, size: Float = 15f, color: Int = ink, bold: Boolean = false): TextView =
@@ -117,6 +119,8 @@ class MainActivity : Activity() {
         col.addView(text(getString(R.string.app_name), 24f, ink, bold = true))
         status = text("", 14f, sub).apply { setPadding(0, dp(4), 0, 0) }
         col.addView(status)
+        updateBtn = button("") { startActivity(Intent(this, UpdateActivity::class.java)) }
+        col.addView(updateBtn, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(12) })
 
         col.addView(divider())
         col.addView(header(getString(R.string.sec_pcs)))
@@ -170,6 +174,9 @@ class MainActivity : Activity() {
         }
         renderFound()
         renderPerms()
+        val upd = AppUpdate.available
+        updateBtn.visibility = if (upd != null) View.VISIBLE else View.GONE
+        if (upd != null) updateBtn.text = getString(R.string.update_button, upd)
     }
 
     private fun pcRow(pc: PcInfo): View {
@@ -258,6 +265,14 @@ class MainActivity : Activity() {
             getString(R.string.perm_sms_hint), getString(R.string.allow)) {
             requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 1)
         })
+        permBox.addView(permRow(getString(R.string.perm_read_sms), granted(Manifest.permission.READ_SMS),
+            getString(R.string.perm_read_sms_hint), getString(R.string.allow)) {
+            requestPermissions(arrayOf(Manifest.permission.READ_SMS), 3)
+        })
+        permBox.addView(permRow(getString(R.string.perm_contacts), granted(Manifest.permission.READ_CONTACTS),
+            getString(R.string.perm_contacts_hint), getString(R.string.allow)) {
+            requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 4)
+        })
         if (Build.VERSION.SDK_INT >= 33) {
             permBox.addView(permRow(getString(R.string.perm_post), granted(Manifest.permission.POST_NOTIFICATIONS),
                 getString(R.string.perm_post_hint), getString(R.string.allow)) {
@@ -286,6 +301,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 2) BridgeService.refresh(this)
+        if (requestCode == 3 || requestCode == 4) Inbox.permissionChanged(this)
         render()
     }
 

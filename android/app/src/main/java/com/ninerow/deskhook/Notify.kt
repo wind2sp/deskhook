@@ -12,11 +12,15 @@ import android.net.Uri
 object Notify {
     const val CH_SERVICE = "bridge"
     const val CH_FILES = "files"
+    const val CH_CLIP = "pc_clip"
     const val ID_SERVICE = 1
+    const val ID_CLIP = 50
+    const val ID_UPDATE = 51
     private var nextId = 100
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        nm.deleteNotificationChannel("clip")     // 0.1.1 개발 중 잠깐 쓴 이름
         nm.createNotificationChannel(
             NotificationChannel(CH_SERVICE, ctx.getString(R.string.ch_service), NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false)
@@ -24,6 +28,14 @@ object Notify {
         )
         nm.createNotificationChannel(
             NotificationChannel(CH_FILES, ctx.getString(R.string.ch_files), NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        nm.createNotificationChannel(
+            // 소리·진동 없이, 다만 '조용한 알림' 묶음이 아니라 위쪽에 보이게
+            NotificationChannel(CH_CLIP, ctx.getString(R.string.ch_clip), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+            }
         )
     }
 
@@ -53,6 +65,61 @@ object Notify {
             .setColor(ctx.getColor(R.color.accent))
             .addAction(Notification.Action.Builder(null, ctx.getString(R.string.action_clip_to_pc), clip).build())
             .build()
+    }
+
+    /**
+     * PC에서 복사한 글. 안드로이드는 뒤에 있는 앱이 클립보드에 쓰는 것을 조용히 무시하므로,
+     * 이 알림을 누르면 ClipActivity가 앞으로 나와 그 순간 폰 클립보드에 넣는다.
+     */
+    fun pcClip(ctx: Context, text: String, pcName: String) {
+        val tap = PendingIntent.getActivity(
+            ctx, 2, Intent(ctx, ClipActivity::class.java).setAction(ClipActivity.ACTION_SET)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val preview = text.replace('\n', ' ').trim().let { if (it.length > 80) it.take(80) + "…" else it }
+        val n = Notification.Builder(ctx, CH_CLIP)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setColor(ctx.getColor(R.color.accent))
+            .setContentTitle(ctx.getString(R.string.clip_from_pc_title, pcName))
+            .setContentText(preview)
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .setTimeoutAfter(10 * 60_000L)
+            .setGroup("pc_clip")              // 고정 알림과 한 묶음으로 접히면 눌러도 펼쳐지기만 한다
+            .setOnlyAlertOnce(true)
+            .build()
+        try {
+            ctx.getSystemService(NotificationManager::class.java)?.notify(ID_CLIP, n)
+        } catch (e: SecurityException) {
+            // 알림 권한이 없음
+        }
+    }
+
+    /** 폰 앱 새 버전: 누르면 연결된 PC에서 받아 설치 화면. */
+    fun appUpdate(ctx: Context, version: String, pcName: String) {
+        val tap = PendingIntent.getActivity(
+            ctx, 3, Intent(ctx, UpdateActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = Notification.Builder(ctx, CH_FILES)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setColor(ctx.getColor(R.color.accent))
+            .setContentTitle(ctx.getString(R.string.update_title, version))
+            .setContentText(ctx.getString(R.string.update_text, pcName))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .setGroup("update")
+            .setOnlyAlertOnce(true)
+            .build()
+        try {
+            ctx.getSystemService(NotificationManager::class.java)?.notify(ID_UPDATE, n)
+        } catch (e: SecurityException) {
+        }
+    }
+
+    fun cancelClip(ctx: Context) {
+        ctx.getSystemService(NotificationManager::class.java)?.cancel(ID_CLIP)
     }
 
     private fun post(ctx: Context, n: Notification) {

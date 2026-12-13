@@ -103,6 +103,8 @@ class DeskhookApp(QObject):
         self.server.newConnection.connect(self._on_connection)
 
         apk = resource("android", "Deskhook.apk")
+        if not apk.is_file():                       # 소스에서 실행: 빌드한 APK 자리
+            apk = resource("android", "dist", "Deskhook.apk")
         kw = {}
         if port:
             kw["port"] = port

@@ -160,7 +160,7 @@
   "sms.new": "New message",
   "sms.body_hint": "Type a message",
   "sms.enter_hint": "Enter to send · Shift+Enter for a new line",
-  "sms.in_note": "Only messages received while Deskhook was running are shown.",
+  "sms.in_note": "Only messages received while Deskhook was running are shown. Allow \"Read SMS\" in the phone app to see earlier ones.",
   "files.send_btn": "Send files…",
   "files.open": "Open",
   "clip.recent": "Recently shared",
@@ -175,5 +175,8 @@
   "card.pcs": "{n} PC(s)",
   "card.pcs_here": "{n} PC(s) · using this PC",
   "card.connect": "Connect a phone",
-  "card.connect_hint": "Pair with a 6-digit code"
+  "card.connect_hint": "Pair with a 6-digit code",
+  "sms.hist_note": "Messages from the last {d} days in the phone's inbox.",
+  "sms.find": "Search name, number or text",
+  "sms.to_hint2": "Name or number"
 }

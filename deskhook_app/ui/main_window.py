@@ -10,9 +10,9 @@ import socket
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer, QUrl
+from PySide6.QtCore import QEvent, QStringListModel, QPoint, QPointF, QRectF, Qt, QTimer, QUrl
 from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QCompleter, QFileDialog, QFrame, QHBoxLayout, QLabel,
                                QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QVBoxLayout, QWidget)
 
@@ -20,6 +20,7 @@ from .. import __version__, i18n
 from ..bridge import PORT, lan_ips_ranked, primary_ip
 from ..common import HOMEPAGE, REPO, human_size, open_folder, resource
 from ..i18n import tr
+from ..state import norm_num
 from . import art, icons, theme
 from .widgets import (AboutDialog, DropArea, Dot, ElideLabel, EmptyState, OfflineBar, RowList, ZMenu, app_icon,
                       button, field, label, notice, repolish)
@@ -122,11 +123,7 @@ def _pix(pm: QPixmap, w: int, h: int | None = None) -> QLabel:
     return lb
 
 
-def _norm(num: str) -> str:
-    d = re.sub(r"\D", "", num or "")
-    if d.startswith("82") and len(d) > 9:
-        d = "0" + d[2:]
-    return d
+_norm = norm_num
 
 
 def _col_width(widget: QWidget, keys: list[str], extra: int = 8) -> int:
@@ -612,6 +609,14 @@ class MainWindow(QMainWindow):
         self.thread_box.setContentsMargins(0, 0, 0, 0)
         self.thread_box.setSpacing(0)
         self.thread_scroll.setWidget(tb)
+        self.thread_find = field(tr("sms.find"))
+        self.thread_find.setObjectName("threadfind")
+        self.thread_find.textChanged.connect(lambda _t: self._fill_sms())
+        fw = QWidget()
+        fl = QHBoxLayout(fw)
+        fl.setContentsMargins(8, 8, 8, 8)
+        fl.addWidget(self.thread_find)
+        tv.addWidget(fw)
         tv.addWidget(self.thread_scroll)
         self.thread_group = QButtonGroup(self)
         bh.addWidget(tl)
@@ -627,7 +632,13 @@ class MainWindow(QMainWindow):
         hh.setSpacing(8)
         self.th_name = label("", "h3")
         self.th_num = label("", "caption")
-        self.th_to = field(tr("sms.to_hint"))
+        self.th_to = field(tr("sms.to_hint2"))
+        self.to_model = QStringListModel(self)
+        comp = QCompleter(self.to_model, self)
+        comp.setCaseSensitivity(Qt.CaseInsensitive)
+        comp.setFilterMode(Qt.MatchContains)
+        comp.setMaxVisibleItems(8)
+        self.th_to.setCompleter(comp)
         hh.addWidget(self.th_name)
         hh.addWidget(self.th_num)
         hh.addWidget(self.th_to, 1)
@@ -674,12 +685,32 @@ class MainWindow(QMainWindow):
         return super().eventFilter(obj, e)
 
     def _threads(self) -> dict[str, dict]:
+        """대화 묶기. 폰 문자함(sms_hist)이 있으면 그것이 기준이고, 알림에서 받은 문자·PC에서 보낸 기록은
+        문자함에 없는 것(RCS 채팅, 아직 보내는 중·실패)만 더한다."""
         st = self.app.state
         th: dict[str, dict] = {}
+
+        def thread(num: str) -> dict:
+            k = _norm(num)
+            return th.setdefault(k, {"num": num, "name": st.name_for(num), "msgs": [], "last_in": 0})
+
+        seen_in, seen_out = set(), {}
+        for m in st.sms_hist.values():
+            t = thread(m["addr"])
+            k = _norm(m["addr"])
+            msg = {"dir": m["dir"], "body": m["body"], "time": m["time"]}
+            if m["dir"] == "in":
+                t["last_in"] = max(t["last_in"], m["time"])
+                seen_in.add((k, m["body"].strip()))
+            else:
+                seen_out.setdefault((k, m["body"].strip()), []).append(msg)
+            t["msgs"].append(msg)
         for m in st.sms_in.values():
             k = _norm(m["from"])
-            t = th.setdefault(k, {"num": m["from"], "name": "", "msgs": [], "last_in": 0})
-            if m.get("name") and _norm(m["name"]) != k:
+            if (k, m["body"].strip()) in seen_in:
+                continue
+            t = thread(m["from"])
+            if not t["name"] and m.get("name") and _norm(m["name"]) != k:
                 t["name"] = m["name"]
             t["msgs"].append({"dir": "in", "body": m["body"], "time": m["time"]})
             t["last_in"] = max(t["last_in"], m["time"])
@@ -687,15 +718,29 @@ class MainWindow(QMainWindow):
             k = _norm(e.get("to", ""))
             if not k:
                 continue
-            t = th.setdefault(k, {"num": e.get("to", ""), "name": "", "msgs": [], "last_in": 0})
-            t["msgs"].append({"dir": "out", "body": e.get("body", ""), "time": e.get("time") or 0,
-                              "state": e.get("state", ""), "by": e.get("by"), "entry": e})
+            same = [x for x in seen_out.get((k, (e.get("body") or "").strip()), [])
+                    if abs(x["time"] - (e.get("time") or 0)) < 600_000 and "by" not in x]
+            if same:                                   # 문자함에 이미 있음 → 어느 PC가 보냈는지만 붙인다
+                same[0].update(by=e.get("by"), state=e.get("state", ""), entry=e)
+                continue
+            thread(e.get("to", ""))["msgs"].append({"dir": "out", "body": e.get("body", ""), "time": e.get("time") or 0,
+                                                     "state": e.get("state", ""), "by": e.get("by"), "entry": e})
         for t in th.values():
             t["msgs"].sort(key=lambda m: m["time"])
             t["last"] = t["msgs"][-1]["time"] if t["msgs"] else 0
         return dict(sorted(th.items(), key=lambda kv: kv[1]["last"], reverse=True))
 
+    def _to_number(self, text: str) -> str:
+        """받는 사람 칸: '이름 · 번호'를 고르면 번호, 이름만 쓰면 연락처의 첫 번호, 아니면 쓴 그대로."""
+        if " · " in text:
+            return text.rsplit(" · ", 1)[1].strip()
+        for name, num in self.app.state.contact_list:
+            if name == text:
+                return num
+        return text
+
     def _new_thread(self):
+        self.to_model.setStringList([f"{n} · {p}" for n, p in self.app.state.contact_list])
         self._thread = ""
         self.go("sms")
         self.refresh()
@@ -725,7 +770,7 @@ class MainWindow(QMainWindow):
             th = self._threads().get(self._thread)
             to = th["num"] if th else getattr(self, "_reply_num", self._thread)
         else:
-            to = self.th_to.text().strip()
+            to = self._to_number(self.th_to.text().strip())
         body = self.sms_body.toPlainText().strip()
         if not to or not body:
             notice(self, "warning", tr("sms.need_both"))
@@ -802,7 +847,8 @@ class MainWindow(QMainWindow):
                 meta.addWidget(label(f"{_hm(m['time'])} · {tr('sms.state.failed')}", "fail"))
                 meta.addWidget(button(tr("sms.retry"), "rowlink", lambda _c=False, x=m["entry"]: self._retry_sms(x)))
             else:
-                meta.addWidget(Dot(st == "sent"), 0, Qt.AlignVCenter)
+                if st:
+                    meta.addWidget(Dot(st == "sent"), 0, Qt.AlignVCenter)
                 txt = _hm(m["time"]) + (f" · {tr('sms.by', pc=by)}" if by else "") + (f" · {tr(f'sms.state.{st}')}" if st else "")
                 meta.addWidget(label(txt, "caption"))
         else:
@@ -838,7 +884,16 @@ class MainWindow(QMainWindow):
             self._thread = next(iter(th)) if th else ""
         # 목록
         _clear(self.thread_box, self.thread_group)
+        q = self.thread_find.text().strip().lower()
+        qn = _norm(q)
+        shown = 0
         for k, t in th.items():
+            if q and q not in (t["name"] or "").lower() and not (qn and qn in k) and \
+                    not any(q in m["body"].lower() for m in t["msgs"][-20:]):
+                continue
+            shown += 1
+            if shown > 300:
+                break
             b = self._thread_row(k, t)
             self.thread_group.addButton(b)
             self.thread_box.addWidget(b)
@@ -859,12 +914,15 @@ class MainWindow(QMainWindow):
             self.th_name.setText(getattr(self, "_reply_num", self._thread))
             self.th_num.setText("")
         _clear(self.bubble_box)
-        note = label(tr("sms.in_note"), "faintcap")
+        st = self.app.state
+        note = label(tr("sms.hist_note", d=st.settings.get("sms_log_days", 30)) if st.has_hist else tr("sms.in_note"),
+                     "faintcap")
+        note.setWordWrap(True)
         note.setAlignment(Qt.AlignCenter)
         self.bubble_box.addWidget(note)
         maxw = max(240, int((self.bubble_scroll.viewport().width() or 520) * 0.72))
         last_day, last_dir = None, None
-        for m in (cur["msgs"] if cur else []):
+        for m in (cur["msgs"][-300:] if cur else []):
             d = _day_key(m["time"])
             if d != last_day:
                 o = label(_day_label(m["time"]), "overline")

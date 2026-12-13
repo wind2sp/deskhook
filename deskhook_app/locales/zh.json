@@ -160,7 +160,7 @@
   "sms.new": "新短信",
   "sms.body_hint": "输入短信",
   "sms.enter_hint": "Enter 发送 · Shift+Enter 换行",
-  "sms.in_note": "仅显示 Deskhook 运行期间收到的短信。",
+  "sms.in_note": "仅显示 Deskhook 运行期间收到的短信。在手机应用中允许“读取短信记录”即可查看以前的短信。",
   "files.send_btn": "发送文件…",
   "files.open": "打开",
   "clip.recent": "最近共享的内容",
@@ -175,5 +175,8 @@
   "card.pcs": "{n} 台电脑",
   "card.pcs_here": "{n} 台电脑 · 正在使用本机",
   "card.connect": "连接手机",
-  "card.connect_hint": "用 6 位代码连接"
+  "card.connect_hint": "用 6 位代码连接",
+  "sms.hist_note": "手机收件箱中最近 {d} 天的短信。",
+  "sms.find": "搜索姓名、号码或内容",
+  "sms.to_hint2": "姓名或号码"
 }
