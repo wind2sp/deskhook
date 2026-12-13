@@ -224,7 +224,6 @@ class UpdateController(QObject):
         notice(self.win.widget(), "success", tr("upd.restart"))
         try:
             self.win.save_all()
-            self.win.save_state()
             kind, path = result
             if kind == "setup":
                 updater.launch_setup(path)
