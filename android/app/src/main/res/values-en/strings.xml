@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ch_service">Keep connected</string>
+    <string name="ch_files">Files</string>
+    <string name="svc_no_pc">No paired PC</string>
+    <string name="svc_status">%1$d of %2$d PCs connected</string>
+    <string name="action_clip_to_pc">Clipboard to PC</string>
+    <string name="notif_listener_label">Send notifications to PC</string>
+    <string name="share_label">Send to PC</string>
+
+    <string name="file_received_title">Received a file from %1$s</string>
+    <string name="file_receive_failed">Could not receive a file from %1$s</string>
+    <string name="files_sent">Sent %1$d file(s) → %2$s</string>
+    <string name="files_sent_partial">Sent only %1$d of %2$d file(s) → %3$s</string>
+
+    <string name="clip_empty">The clipboard is empty</string>
+    <string name="clip_sensitive">Marked as sensitive, so it was not sent</string>
+    <string name="clip_sent">Clipboard sent to PC</string>
+    <string name="clip_same">Same as the PC clipboard</string>
+    <string name="clip_too_long">Text over 1 MB cannot be sent</string>
+    <string name="clip_off">Clipboard sharing is off</string>
+    <string name="no_pc_online">No PC is connected</string>
+    <string name="no_pc_paired">Pair with a PC first</string>
+    <string name="share_nothing">Nothing to send</string>
+
+    <plurals name="share_title">
+        <item quantity="one">Where should this file go?</item>
+        <item quantity="other">Where should these %1$d files go?</item>
+    </plurals>
+    <string name="target_active_named">PC in use (%1$s)</string>
+    <string name="target_active_none">PC in use (none yet, so all connected PCs)</string>
+    <string name="target_offline_suffix">(not connected)</string>
+    <string name="target_all">All PCs</string>
+    <string name="send">Send</string>
+    <string name="cancel">Cancel</string>
+    <string name="next">Next</string>
+    <string name="sending">Sending…</string>
+    <string name="sending_n">Sending %1$d/%2$d\n%3$s</string>
+
+    <string name="status_no_pc">No PC paired yet. Open the PC app on the same Wi-Fi and search.</string>
+    <string name="sec_pcs">PCs</string>
+    <string name="pcs_empty">No paired PC</string>
+    <string name="pc_online">Connected</string>
+    <string name="pc_active">In use</string>
+    <string name="pc_offline">Not connected</string>
+    <string name="pc_offline_since">Not connected · last %1$s</string>
+    <string name="pc_needs_pair">Needs pairing again</string>
+    <string name="repair">Pair again</string>
+    <string name="remove">Remove</string>
+    <string name="remove_title">Remove this PC?</string>
+    <string name="remove_msg">%1$s\n\nThis phone will stop connecting to it. To use it again, pair with a code.</string>
+
+    <string name="find_pc">Find PCs</string>
+    <string name="finding">Searching…</string>
+    <string name="add_by_ip">Add by IP</string>
+    <string name="found_none">No PC found. Check that the PC app is running on the same Wi-Fi, or add it by IP.</string>
+    <string name="found_all_paired">All PCs found are already paired</string>
+    <string name="found_pick">PCs found</string>
+    <string name="pair">Pair</string>
+    <string name="ip_hint">e.g. 192.168.0.10</string>
+    <string name="ip_bad">That address is not valid</string>
+    <string name="ip_unreachable">No PC app found at %1$s</string>
+    <string name="pair_with">Pair: %1$s</string>
+    <string name="code_msg">Enter the 6-digit code shown in the PC app.</string>
+    <string name="code_hint">000000</string>
+    <string name="code_bad">Enter 6 digits</string>
+    <string name="paired_ok">Paired: %1$s</string>
+    <string name="pair_wrong_code">Wrong code. Check the code on the PC screen.</string>
+    <string name="pair_locked">Locked after too many tries. Try again in %1$d s.</string>
+    <string name="pair_unreachable">Could not reach the PC</string>
+    <string name="pair_failed">Pairing failed (response %1$d)</string>
+
+    <string name="sec_perms">Permissions</string>
+    <string name="perm_on">Allowed</string>
+    <string name="perm_off">Off</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Open settings</string>
+    <string name="perm_notif_access">Notification access</string>
+    <string name="perm_notif_access_hint">Shows phone notifications on the PC</string>
+    <string name="perm_sms">Send SMS</string>
+    <string name="perm_sms_hint">Sends texts written on the PC from this phone</string>
+    <string name="perm_post">Show notifications</string>
+    <string name="perm_post_hint">Shows connection status and received files</string>
+    <string name="perm_battery">Battery optimization exemption</string>
+    <string name="perm_battery_hint">Keeps the connection while the screen is off</string>
+
+    <string name="footer">Version %1$s · phone id %2$s</string>
+    <string name="footer_lan_note">Works only inside the same Wi-Fi. Do not use on public Wi-Fi.</string>
+</resources>

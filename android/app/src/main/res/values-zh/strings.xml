@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ch_service">保持连接</string>
+    <string name="ch_files">文件</string>
+    <string name="svc_no_pc">没有已配对的电脑</string>
+    <string name="svc_status">%2$d 台电脑中已连接 %1$d 台</string>
+    <string name="action_clip_to_pc">剪贴板发到电脑</string>
+    <string name="notif_listener_label">将通知发送到电脑</string>
+    <string name="share_label">发送到电脑</string>
+
+    <string name="file_received_title">已收到来自 %1$s 的文件</string>
+    <string name="file_receive_failed">未能接收来自 %1$s 的文件</string>
+    <string name="files_sent">已发送 %1$d 个文件 → %2$s</string>
+    <string name="files_sent_partial">%2$d 个文件中只发送了 %1$d 个 → %3$s</string>
+
+    <string name="clip_empty">剪贴板是空的</string>
+    <string name="clip_sensitive">内容被标记为敏感，未发送</string>
+    <string name="clip_sent">已将剪贴板发送到电脑</string>
+    <string name="clip_same">与电脑剪贴板内容相同</string>
+    <string name="clip_too_long">超过 1MB 的文字无法发送</string>
+    <string name="clip_off">剪贴板共享已关闭</string>
+    <string name="no_pc_online">没有已连接的电脑</string>
+    <string name="no_pc_paired">请先与电脑配对</string>
+    <string name="share_nothing">没有可发送的内容</string>
+
+    <plurals name="share_title">
+        <item quantity="other">要将 %1$d 个文件发送到哪里？</item>
+    </plurals>
+    <string name="target_active_named">正在使用的电脑 (%1$s)</string>
+    <string name="target_active_none">正在使用的电脑 (尚未确定，发送到所有已连接电脑)</string>
+    <string name="target_offline_suffix">(未连接)</string>
+    <string name="target_all">所有电脑</string>
+    <string name="send">发送</string>
+    <string name="cancel">取消</string>
+    <string name="next">下一步</string>
+    <string name="sending">正在发送…</string>
+    <string name="sending_n">正在发送 %1$d/%2$d\n%3$s</string>
+
+    <string name="status_no_pc">还没有配对的电脑。请在同一 Wi-Fi 下打开电脑端应用并查找。</string>
+    <string name="sec_pcs">电脑</string>
+    <string name="pcs_empty">没有已配对的电脑</string>
+    <string name="pc_online">已连接</string>
+    <string name="pc_active">正在使用</string>
+    <string name="pc_offline">未连接</string>
+    <string name="pc_offline_since">未连接 · 最后 %1$s</string>
+    <string name="pc_needs_pair">需要重新配对</string>
+    <string name="repair">重新配对</string>
+    <string name="remove">移除</string>
+    <string name="remove_title">要移除这台电脑吗？</string>
+    <string name="remove_msg">%1$s\n\n移除后将不再连接这台电脑。若要再次使用，请用配对码重新配对。</string>
+
+    <string name="find_pc">查找电脑</string>
+    <string name="finding">正在查找…</string>
+    <string name="add_by_ip">通过 IP 添加</string>
+    <string name="found_none">没有找到。请确认电脑端应用已打开且在同一 Wi-Fi，或通过 IP 添加。</string>
+    <string name="found_all_paired">找到的电脑都已配对</string>
+    <string name="found_pick">找到的电脑</string>
+    <string name="pair">配对</string>
+    <string name="ip_hint">例如 192.168.0.10</string>
+    <string name="ip_bad">地址格式不正确</string>
+    <string name="ip_unreachable">在 %1$s 没有找到电脑端应用</string>
+    <string name="pair_with">配对: %1$s</string>
+    <string name="code_msg">请输入电脑端应用上显示的 6 位配对码。</string>
+    <string name="code_hint">000000</string>
+    <string name="code_bad">请输入 6 位数字</string>
+    <string name="paired_ok">已配对: %1$s</string>
+    <string name="pair_wrong_code">配对码不正确。请核对电脑屏幕上的配对码。</string>
+    <string name="pair_locked">错误次数过多已锁定。请在 %1$d 秒后重试。</string>
+    <string name="pair_unreachable">无法连接到电脑</string>
+    <string name="pair_failed">配对失败 (响应 %1$d)</string>
+
+    <string name="sec_perms">权限</string>
+    <string name="perm_on">已允许</string>
+    <string name="perm_off">关闭</string>
+    <string name="allow">允许</string>
+    <string name="open_settings">打开设置</string>
+    <string name="perm_notif_access">通知使用权</string>
+    <string name="perm_notif_access_hint">在电脑上显示手机通知</string>
+    <string name="perm_sms">发送短信</string>
+    <string name="perm_sms_hint">用这部手机发送在电脑上写的短信</string>
+    <string name="perm_post">显示通知</string>
+    <string name="perm_post_hint">显示连接状态和收到的文件</string>
+    <string name="perm_battery">不进行电池优化</string>
+    <string name="perm_battery_hint">屏幕关闭后连接也不易断开</string>
+
+    <string name="footer">版本 %1$s · 手机 ID %2$s</string>
+    <string name="footer_lan_note">仅在同一 Wi-Fi 内传输。请勿在公共 Wi-Fi 下使用。</string>
+</resources>

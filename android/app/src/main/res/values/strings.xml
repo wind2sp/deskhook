@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기본 = 한국어. 앱 이름은 app_name 한 곳에서만 바꾼다(받은 파일 폴더 이름도 이것을 따른다). -->
+<resources>
+    <string name="app_name" translatable="false">Deskhook</string>
+
+    <string name="ch_service">연결 유지</string>
+    <string name="ch_files">파일</string>
+    <string name="svc_no_pc">짝지은 PC가 없어요</string>
+    <string name="svc_status">PC %2$d대 중 %1$d대 연결됨</string>
+    <string name="action_clip_to_pc">PC로 클립보드</string>
+    <string name="notif_listener_label">PC로 알림 보내기</string>
+    <string name="share_label">PC로 보내기</string>
+
+    <string name="file_received_title">%1$s에서 보낸 파일을 받았어요</string>
+    <string name="file_receive_failed">%1$s에서 보낸 파일을 받지 못했어요</string>
+    <string name="files_sent">파일 %1$d개를 보냈어요 → %2$s</string>
+    <string name="files_sent_partial">파일 %2$d개 중 %1$d개만 보냈어요 → %3$s</string>
+
+    <string name="clip_empty">클립보드가 비어 있어요</string>
+    <string name="clip_sensitive">민감한 내용으로 표시돼 있어 보내지 않았어요</string>
+    <string name="clip_sent">PC로 클립보드를 보냈어요</string>
+    <string name="clip_same">PC 클립보드와 같은 내용이에요</string>
+    <string name="clip_too_long">1MB가 넘는 글자는 보낼 수 없어요</string>
+    <string name="clip_off">클립보드 함께 쓰기가 꺼져 있어요</string>
+    <string name="no_pc_online">연결된 PC가 없어요</string>
+    <string name="no_pc_paired">먼저 PC와 짝지어 주세요</string>
+    <string name="share_nothing">보낼 내용이 없어요</string>
+
+    <plurals name="share_title">
+        <item quantity="other">파일 %1$d개를 어디로 보낼까요?</item>
+    </plurals>
+    <string name="target_active_named">지금 쓰는 PC (%1$s)</string>
+    <string name="target_active_none">지금 쓰는 PC (정해지지 않아 연결된 모든 PC)</string>
+    <string name="target_offline_suffix">(연결 안 됨)</string>
+    <string name="target_all">모든 PC</string>
+    <string name="send">보내기</string>
+    <string name="cancel">취소</string>
+    <string name="next">다음</string>
+    <string name="sending">보내는 중…</string>
+    <string name="sending_n">보내는 중 %1$d/%2$d\n%3$s</string>
+
+    <string name="status_no_pc">아직 짝지은 PC가 없어요. 같은 Wi-Fi에서 PC 앱을 켜고 찾아보세요.</string>
+    <string name="sec_pcs">PC</string>
+    <string name="pcs_empty">짝지은 PC 없음</string>
+    <string name="pc_online">연결됨</string>
+    <string name="pc_active">지금 쓰는 PC</string>
+    <string name="pc_offline">연결 안 됨</string>
+    <string name="pc_offline_since">연결 안 됨 · 마지막 %1$s</string>
+    <string name="pc_needs_pair">다시 짝지어야 해요</string>
+    <string name="repair">다시 짝짓기</string>
+    <string name="remove">빼기</string>
+    <string name="remove_title">이 PC를 뺄까요?</string>
+    <string name="remove_msg">%1$s\n\n빼면 이 PC와 더는 연결하지 않아요. 다시 쓰려면 코드로 다시 짝지어야 해요.</string>
+
+    <string name="find_pc">PC 찾기</string>
+    <string name="finding">찾는 중…</string>
+    <string name="add_by_ip">IP로 추가</string>
+    <string name="found_none">찾지 못했어요. PC 앱이 켜져 있고 같은 Wi-Fi인지 확인하거나 IP로 추가해 보세요.</string>
+    <string name="found_all_paired">찾은 PC는 모두 이미 짝지어져 있어요</string>
+    <string name="found_pick">찾은 PC</string>
+    <string name="pair">짝짓기</string>
+    <string name="ip_hint">예: 192.168.0.10</string>
+    <string name="ip_bad">주소 형식이 맞지 않아요</string>
+    <string name="ip_unreachable">%1$s에서 PC 앱을 찾지 못했어요</string>
+    <string name="pair_with">짝짓기: %1$s</string>
+    <string name="code_msg">PC 앱 화면에 보이는 6자리 코드를 넣어 주세요.</string>
+    <string name="code_hint">000000</string>
+    <string name="code_bad">숫자 6자리를 넣어 주세요</string>
+    <string name="paired_ok">짝지었어요: %1$s</string>
+    <string name="pair_wrong_code">코드가 맞지 않아요. PC 화면의 코드를 다시 확인해 주세요.</string>
+    <string name="pair_locked">여러 번 틀려 잠겼어요. %1$d초 뒤에 다시 해 보세요.</string>
+    <string name="pair_unreachable">PC에 연결하지 못했어요</string>
+    <string name="pair_failed">짝짓지 못했어요 (응답 %1$d)</string>
+
+    <string name="sec_perms">권한</string>
+    <string name="perm_on">허용됨</string>
+    <string name="perm_off">꺼짐</string>
+    <string name="allow">허용</string>
+    <string name="open_settings">설정 열기</string>
+    <string name="perm_notif_access">알림 접근</string>
+    <string name="perm_notif_access_hint">폰 알림을 PC에 보여 줘요</string>
+    <string name="perm_sms">문자 보내기</string>
+    <string name="perm_sms_hint">PC에서 쓴 문자를 이 폰으로 보내요</string>
+    <string name="perm_post">알림 표시</string>
+    <string name="perm_post_hint">연결 상태와 받은 파일을 알려 줘요</string>
+    <string name="perm_battery">배터리 최적화 제외</string>
+    <string name="perm_battery_hint">화면이 꺼져도 연결이 덜 끊겨요</string>
+
+    <string name="footer">버전 %1$s · 폰 id %2$s</string>
+    <string name="footer_lan_note">같은 Wi-Fi 안에서만 주고받아요. 공용 Wi-Fi에서는 쓰지 마세요.</string>
+</resources>

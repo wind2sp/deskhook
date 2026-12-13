@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ch_service">接続の維持</string>
+    <string name="ch_files">ファイル</string>
+    <string name="svc_no_pc">ペアリングしたPCがありません</string>
+    <string name="svc_status">PC %2$d台中 %1$d台に接続中</string>
+    <string name="action_clip_to_pc">PCへクリップボード</string>
+    <string name="notif_listener_label">通知をPCへ送る</string>
+    <string name="share_label">PCへ送る</string>
+
+    <string name="file_received_title">%1$sからファイルを受け取りました</string>
+    <string name="file_receive_failed">%1$sからのファイルを受け取れませんでした</string>
+    <string name="files_sent">ファイル%1$d個を送りました → %2$s</string>
+    <string name="files_sent_partial">ファイル%2$d個中%1$d個だけ送りました → %3$s</string>
+
+    <string name="clip_empty">クリップボードが空です</string>
+    <string name="clip_sensitive">機密としてマークされているため送りませんでした</string>
+    <string name="clip_sent">クリップボードをPCへ送りました</string>
+    <string name="clip_same">PCのクリップボードと同じ内容です</string>
+    <string name="clip_too_long">1MBを超える文字は送れません</string>
+    <string name="clip_off">クリップボード共有がオフです</string>
+    <string name="no_pc_online">接続中のPCがありません</string>
+    <string name="no_pc_paired">先にPCとペアリングしてください</string>
+    <string name="share_nothing">送る内容がありません</string>
+
+    <plurals name="share_title">
+        <item quantity="other">ファイル%1$d個をどこへ送りますか？</item>
+    </plurals>
+    <string name="target_active_named">使用中のPC (%1$s)</string>
+    <string name="target_active_none">使用中のPC (未定のため接続中のすべてのPC)</string>
+    <string name="target_offline_suffix">(未接続)</string>
+    <string name="target_all">すべてのPC</string>
+    <string name="send">送る</string>
+    <string name="cancel">キャンセル</string>
+    <string name="next">次へ</string>
+    <string name="sending">送信中…</string>
+    <string name="sending_n">送信中 %1$d/%2$d\n%3$s</string>
+
+    <string name="status_no_pc">まだペアリングしたPCがありません。同じWi-FiでPCアプリを起動して探してください。</string>
+    <string name="sec_pcs">PC</string>
+    <string name="pcs_empty">ペアリングしたPCなし</string>
+    <string name="pc_online">接続中</string>
+    <string name="pc_active">使用中のPC</string>
+    <string name="pc_offline">未接続</string>
+    <string name="pc_offline_since">未接続 · 最終 %1$s</string>
+    <string name="pc_needs_pair">再ペアリングが必要です</string>
+    <string name="repair">再ペアリング</string>
+    <string name="remove">外す</string>
+    <string name="remove_title">このPCを外しますか？</string>
+    <string name="remove_msg">%1$s\n\n外すとこのPCには接続しなくなります。再び使うにはコードでペアリングし直してください。</string>
+
+    <string name="find_pc">PCを探す</string>
+    <string name="finding">探しています…</string>
+    <string name="add_by_ip">IPで追加</string>
+    <string name="found_none">見つかりませんでした。PCアプリが起動していて同じWi-Fiか確認するか、IPで追加してください。</string>
+    <string name="found_all_paired">見つかったPCはすべてペアリング済みです</string>
+    <string name="found_pick">見つかったPC</string>
+    <string name="pair">ペアリング</string>
+    <string name="ip_hint">例: 192.168.0.10</string>
+    <string name="ip_bad">アドレスの形式が正しくありません</string>
+    <string name="ip_unreachable">%1$sでPCアプリが見つかりませんでした</string>
+    <string name="pair_with">ペアリング: %1$s</string>
+    <string name="code_msg">PCアプリの画面に表示された6桁のコードを入力してください。</string>
+    <string name="code_hint">000000</string>
+    <string name="code_bad">6桁の数字を入力してください</string>
+    <string name="paired_ok">ペアリングしました: %1$s</string>
+    <string name="pair_wrong_code">コードが違います。PC画面のコードを確認してください。</string>
+    <string name="pair_locked">何度も間違えたためロックされました。%1$d秒後にもう一度お試しください。</string>
+    <string name="pair_unreachable">PCに接続できませんでした</string>
+    <string name="pair_failed">ペアリングできませんでした (応答 %1$d)</string>
+
+    <string name="sec_perms">権限</string>
+    <string name="perm_on">許可済み</string>
+    <string name="perm_off">オフ</string>
+    <string name="allow">許可</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="perm_notif_access">通知へのアクセス</string>
+    <string name="perm_notif_access_hint">スマホの通知をPCに表示します</string>
+    <string name="perm_sms">SMS送信</string>
+    <string name="perm_sms_hint">PCで書いたSMSをこのスマホから送ります</string>
+    <string name="perm_post">通知の表示</string>
+    <string name="perm_post_hint">接続状態と受け取ったファイルを知らせます</string>
+    <string name="perm_battery">バッテリー最適化の対象外</string>
+    <string name="perm_battery_hint">画面が消えても接続が切れにくくなります</string>
+
+    <string name="footer">バージョン %1$s · スマホID %2$s</string>
+    <string name="footer_lan_note">同じWi-Fi内だけでやり取りします。公共のWi-Fiでは使わないでください。</string>
+</resources>

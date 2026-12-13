@@ -1,0 +1,14 @@
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.apk
+!android/dist/.keep
+docs/screens/**/tmp/
+*.spec

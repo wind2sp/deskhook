@@ -1,0 +1,340 @@
+package com.ninerow.deskhook
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+
+/**
+ * 폰 = 무리의 중심(허브). 짝지은 모든 PC에 동시에 연결하고(PcLink 하나씩),
+ * 연결되면 스냅숏을 보내고, PC에서 온 것을 다른 PC에 전달하고, 지금 쓰는 PC를 정한다.
+ * 상태의 원본은 Store에 있다.
+ */
+object Hub : PcLink.Events {
+    lateinit var app: Context
+        private set
+    private var inited = false
+
+    /** 오래 걸리는 일(파일·HTTP)용. */
+    val io: ExecutorService = Executors.newCachedThreadPool()
+    /** 재연결·지금 쓰는 PC 다시 계산용. */
+    val timer: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
+
+    private val links = ConcurrentHashMap<String, PcLink>()
+    private val dedupe = ClipDedupe()
+    private val picker = ActivePicker()
+    private val activeLock = Any()
+    private val main = Handler(Looper.getMainLooper())
+    private val listeners = CopyOnWriteArrayList<() -> Unit>()
+
+    @Volatile
+    var activePc: String = ""
+        private set
+    @Volatile
+    var running = false
+        private set
+
+    @Synchronized
+    fun init(ctx: Context) {
+        if (inited) return
+        app = ctx.applicationContext
+        Store.init(app)
+        Net.watchWifi(app)
+        Net.onWifiChanged = { kickAll() }
+        Store.clip()?.let { dedupe.restore(it.optString("id"), it.optString("text")) }
+        SmsSender.init(app)
+        failInterruptedSms()
+        timer.scheduleWithFixedDelay({ recomputeActive() }, 5, 5, TimeUnit.SECONDS)
+        timer.scheduleWithFixedDelay({ io.execute { refindMovedPcs() } }, 60, 60, TimeUnit.SECONDS)
+        inited = true
+    }
+
+    /** 앱이 꺼지며 보내지 못한 채 남은 'queued' 문자는 실패로 바꾼다. */
+    private fun failInterruptedSms() {
+        val log = Store.smsLog()
+        for (i in 0 until log.length()) {
+            val e = log.optJSONObject(i) ?: continue
+            if (e.optString("state") == "queued") Store.putSms(e.put("state", "failed").put("err", "interrupted"))
+        }
+    }
+
+    /**
+     * 연결 안 된 PC가 있으면 1분마다 UDP로 다시 찾아, IP가 바뀐 PC(공유기 DHCP)는 새 주소로 고쳐 다시 붙는다.
+     */
+    private fun refindMovedPcs() {
+        if (!running) return
+        val offline = Store.pcs().filter { !it.needsPair && !isOnline(it.id) }
+        if (offline.isEmpty()) return
+        val found = Discovery.scan(app).associateBy { it.id }
+        for (pc in offline) {
+            val f = found[pc.id] ?: continue
+            if (f.host != pc.host || f.port != pc.port) {
+                Store.putPc(pc.copy(host = f.host, port = f.port))
+                links[pc.id]?.kick()
+                changed()
+            }
+        }
+    }
+
+    // ================================================================ 연결 관리
+    fun start() {
+        running = true
+        for (pc in Store.pcs()) if (!pc.needsPair) linkFor(pc.id).start()
+        changed()
+    }
+
+    fun stop() {
+        running = false
+        links.values.forEach { it.stop() }
+        changed()
+    }
+
+    private fun linkFor(id: String): PcLink = links.getOrPut(id) { PcLink(id, timer, this) }
+
+    fun kickAll() = links.values.forEach { it.kick() }
+
+    fun isOnline(id: String): Boolean = links[id]?.online == true
+
+    fun onlineIds(): Set<String> = links.filterValues { it.online }.keys.toSet()
+
+    /** 새로 짝지었거나 다시 짝지은 PC. */
+    fun addPc(pc: PcInfo) {
+        Store.putPc(pc.copy(needsPair = false))
+        links.remove(pc.id)?.stop()
+        if (running) linkFor(pc.id).start()
+        broadcastPeers()
+        changed()
+    }
+
+    /** PC를 무리에서 뺀다. 연결돼 있으면 그 PC에 unpaired를 보내 토큰을 지우게 한다. */
+    fun removePc(id: String) {
+        val l = links.remove(id)
+        if (l != null) {
+            l.send(stamp(Proto.msg("unpaired")))
+            l.stop()
+        }
+        Store.removePc(id)
+        picker.remove(id)
+        broadcastPeers()
+        recomputeActive()
+        changed()
+    }
+
+    // ================================================================ 보내기
+    /** 폰이 만든 메시지에 from·seq를 붙인다. */
+    private fun stamp(m: JSONObject, seq: Long = Store.nextSeq()): JSONObject =
+        m.put("from", Store.phoneId).put("seq", seq)
+
+    /** 연결된 모든 PC에 보낸다(except는 빼고). 보낸 PC 수를 돌려준다. */
+    fun broadcast(m: JSONObject, except: String? = null): Int {
+        if (!m.has("seq")) stamp(m)
+        var n = 0
+        for ((id, l) in links) if (id != except && l.send(m)) n++
+        return n
+    }
+
+    private fun peers(): JSONArray {
+        val a = JSONArray()
+        for (pc in Store.pcs()) a.put(
+            JSONObject().put("id", pc.id).put("name", pc.name)
+                .put("online", isOnline(pc.id)).put("last_seen", pc.lastSeen)
+        )
+        return a
+    }
+
+    private fun broadcastPeers(except: String? = null) {
+        broadcast(Proto.msg("peers", "peers" to peers()), except)
+    }
+
+    private fun snapshot(): JSONObject {
+        val s = Store.settings()
+        val ver = Store.settingsVer()
+        val files = Store.fileLog()
+        return Proto.msg(
+            "snapshot",
+            "notifs" to NotifListener.currentList(),
+            "clip" to (Store.clip() ?: JSONObject.NULL),
+            "sms_log" to Store.smsLog(),
+            "settings" to s,
+            "ver" to ver,
+            "peers" to peers(),
+            "active_pc" to activePc,
+            "files_log" to files,
+            "file_log" to files,   // PC 쪽 state.py가 읽는 이름
+        )
+    }
+
+    private fun hello(): JSONObject =
+        Proto.msg("hello", "name" to phoneName(), "model" to Build.MODEL, "app_version" to BuildConfig.VERSION_NAME)
+
+    fun phoneName(): String = Settings.Global.getString(app.contentResolver, "device_name") ?: Build.MODEL
+
+    // ================================================================ PC 연결 알림
+    override fun onOpen(link: PcLink) {
+        Store.touchPc(link.pcId, System.currentTimeMillis())
+        link.send(stamp(hello()))
+        link.send(stamp(snapshot()))
+        broadcastPeers(except = link.pcId)
+        changed()
+    }
+
+    override fun onClosed(link: PcLink) {
+        if (Store.pc(link.pcId) != null) Store.touchPc(link.pcId, System.currentTimeMillis())
+        picker.remove(link.pcId)
+        broadcastPeers()
+        recomputeActive()
+        changed()
+    }
+
+    override fun onUnauthorized(link: PcLink) {
+        changed()
+    }
+
+    override fun onMessage(link: PcLink, msg: JSONObject) {
+        val pcId = link.pcId
+        when (msg.optString("t")) {
+            "ping" -> link.send(stamp(Proto.msg("pong")))
+            "pong" -> Unit
+            "clip" -> onPcClip(pcId, msg)
+            "notif_dismiss" -> onNotifDismiss(msg.optString("key"))
+            "sms_send" -> onSmsSend(pcId, msg)
+            "file_offer" -> Store.pc(pcId)?.let { pc -> io.execute { Transfer.download(app, pc, msg) } }
+            "settings_set" -> {
+                val (s, ver) = Store.applySettings(msg.optJSONObject("settings"))
+                broadcast(Proto.msg("settings", "settings" to s, "ver" to ver))
+                changed()
+            }
+            "presence" -> {
+                picker.update(pcId, msg.optLong("idle_ms", 0), msg.optBoolean("locked", false), System.currentTimeMillis())
+                recomputeActive()
+            }
+            "unpair_pc" -> {
+                val id = msg.optString("id")
+                if (id.isNotEmpty() && Store.pc(id) != null) removePc(id)
+            }
+        }
+    }
+
+    // ================================================================ 클립보드
+    enum class ClipResult { SENT, NO_PC, SAME, TOO_LONG, EMPTY, OFF }
+
+    /** 폰에서 복사한 글자(ClipActivity·공유하기)를 모든 PC에. */
+    fun sendClipFromPhone(text: String): ClipResult {
+        if (text.isEmpty()) return ClipResult.EMPTY
+        if (Proto.utf8Len(text) > CLIP_MAX) return ClipResult.TOO_LONG
+        if (!Store.settings().optBoolean("clip_share", true)) return ClipResult.OFF
+        if (onlineIds().isEmpty()) return ClipResult.NO_PC
+        if (!dedupe.acceptLocal(text)) return ClipResult.SAME
+        val seq = Store.nextSeq()
+        val id = "${Store.phoneId}-$seq"
+        dedupe.remember(id)
+        Store.setClip(id, text, Store.phoneId)
+        broadcast(stamp(Proto.msg("clip", "id" to id, "text" to text, "origin" to Store.phoneId), seq))
+        changed()
+        return ClipResult.SENT
+    }
+
+    /** PC에서 복사함 → 폰 클립보드에 넣고 다른 PC에 전달(origin = 그 PC). */
+    private fun onPcClip(pcId: String, m: JSONObject) {
+        val text = m.optString("text")
+        val id = m.optString("id").ifEmpty { "$pcId-${System.nanoTime()}" }
+        val origin = m.optString("origin").ifEmpty { pcId }
+        if (!Store.settings().optBoolean("clip_share", true)) {
+            dedupe.remember(id)
+            return
+        }
+        if (!dedupe.acceptIncoming(id, text)) return
+        Store.setClip(id, text, origin)
+        setPhoneClipboard(text)
+        broadcast(Proto.msg("clip", "id" to id, "text" to text, "origin" to origin), except = origin)
+        changed()
+    }
+
+    /** 폰 클립보드에 쓰기(뒤에서도 쓰기는 된다. 읽기만 막힘). */
+    private fun setPhoneClipboard(text: String) {
+        main.post {
+            try {
+                val cm = app.getSystemService(ClipboardManager::class.java)
+                cm?.setPrimaryClip(ClipData.newPlainText(app.getString(R.string.app_name), text))
+            } catch (e: Exception) {
+                // 일부 기기에서 거절될 수 있음 — 무시
+            }
+        }
+    }
+
+    // ================================================================ 알림
+    fun notifPosted(n: JSONObject) {
+        if (onlineIds().isEmpty()) return     // 연결되면 스냅숏에 들어간다
+        val m = JSONObject(n.toString()).put("t", "notif")
+        broadcast(m)
+    }
+
+    fun notifRemoved(key: String) {
+        if (onlineIds().isEmpty()) return
+        broadcast(Proto.msg("notif_removed", "key" to key))
+    }
+
+    private fun onNotifDismiss(key: String) {
+        if (key.isEmpty()) return
+        broadcast(Proto.msg("notif_removed", "key" to key))
+        if (Store.settings().optBoolean("dismiss_on_phone", false)) NotifListener.dismiss(key)
+    }
+
+    // ================================================================ 문자
+    private fun onSmsSend(pcId: String, m: JSONObject) {
+        val id = m.optString("id").ifEmpty { "$pcId-${System.nanoTime()}" }
+        if (Store.hasSms(id)) return   // 다시 붙으며 또 온 같은 요청
+        val entry = JSONObject()
+            .put("id", id).put("to", m.optString("to").trim()).put("body", m.optString("body"))
+            .put("time", System.currentTimeMillis()).put("state", "queued").put("by", pcId)
+        smsUpdate(entry)
+        SmsSender.enqueue(entry)
+    }
+
+    /** 문자 기록 갱신 → 저장 + 모든 PC에. SmsSender도 부른다. */
+    fun smsUpdate(entry: JSONObject) {
+        Store.putSms(entry)
+        broadcast(Proto.msg("sms_log", "entry" to entry))
+        changed()
+    }
+
+    // ================================================================ 파일 기록
+    fun recordFile(entry: JSONObject) {
+        Store.putFile(entry)
+        broadcast(Proto.msg("file_log", "entry" to entry))
+        changed()
+    }
+
+    // ================================================================ 지금 쓰는 PC
+    fun recomputeActive() {
+        synchronized(activeLock) {
+            val now = picker.pick(System.currentTimeMillis(), onlineIds())
+            if (now == activePc) return
+            activePc = now
+            broadcast(Proto.msg("active_pc", "id" to now))
+        }
+        changed()
+    }
+
+    // ================================================================ 화면에 알리기
+    fun addListener(l: () -> Unit) = listeners.add(l)
+    fun removeListener(l: () -> Unit) = listeners.remove(l)
+
+    fun changed() {
+        main.post {
+            listeners.forEach { it() }
+            BridgeService.refresh(app)
+        }
+    }
+}

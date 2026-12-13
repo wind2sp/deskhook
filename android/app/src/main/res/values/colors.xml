@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 차분한 색: 종이색 바탕, 먹색 글자, 강조색 하나, 가는 선 -->
+<resources>
+    <color name="paper">#FAF8F2</color>
+    <color name="ink">#1F2421</color>
+    <color name="ink_sub">#5F655F</color>
+    <color name="accent">#2A5B8C</color>
+    <color name="accent_press">#262A5B8C</color>
+    <color name="line">#DDD8CC</color>
+    <color name="warn">#9A4A2E</color>
+</resources>
