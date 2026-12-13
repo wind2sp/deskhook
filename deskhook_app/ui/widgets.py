@@ -522,14 +522,20 @@ class RowList(QScrollArea):
                 w.hide()
                 w.setParent(None)
                 w.deleteLater()
-        if rows:
-            self.box.addWidget(_rowline())
+        prev_plain = True
         for r in rows:
+            if r.property("plain"):               # 날짜 묶음 머리 등: 선·마우스 올림 없음
+                self.box.addWidget(r)
+                prev_plain = True
+                continue
+            if prev_plain and not self.box.count():
+                self.box.addWidget(_rowline())
             r.setObjectName("rowitem")
             r.setAttribute(Qt.WA_StyledBackground, True)
             r.setAttribute(Qt.WA_Hover, True)
             self.box.addWidget(r)
             self.box.addWidget(_rowline())
+            prev_plain = False
         self.box.addStretch(1)
         self._count = len(rows)
         self.verticalScrollBar().setValue(pos)
@@ -561,7 +567,7 @@ class EmptyState(QWidget):
         self.icon = QLabel()
         self.icon.setFixedSize(32, 32)
         v.addWidget(self.icon)
-        v.addSpacing(8)
+        v.addSpacing(12)
         self.title = label("", "h3")
         v.addWidget(self.title)
         v.addSpacing(4)
@@ -579,8 +585,14 @@ class EmptyState(QWidget):
         self._slot = None
         self.btn.clicked.connect(lambda: self._slot and self._slot())
 
-    def show_state(self, icon: str, title: str, text: str, btn_text: str = "", slot=None):
-        self.icon.setPixmap(icons.pixmap(icon, theme.FAINT, 32))
+    def show_state(self, icon: str, title: str, text: str, btn_text: str = "", slot=None, scene: str | None = None):
+        if scene:
+            from . import art
+            self.icon.setFixedSize(96, 64)
+            self.icon.setPixmap(art.scene_pixmap(scene, faint=icon == "faint"))
+        else:
+            self.icon.setFixedSize(32, 32)
+            self.icon.setPixmap(icons.pixmap(icon, theme.FAINT, 32))
         self.title.setText(title)
         self.text.setText(text)
         self.text.setVisible(bool(text))

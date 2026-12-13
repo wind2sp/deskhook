@@ -147,6 +147,14 @@ def _shape(name: str, lift: float = 0.0):
                 _line(8, 9, 16, 9), _line(8, 12, 13.5, 12)], []
     if name == "clipboard":
         return [_rect(5, 5, 14, 16, 2), _rect(9, 3, 6, 4, 1), _line(8.5, 11, 15.5, 11), _line(8.5, 14.5, 13.5, 14.5)], []
+    if name == "link":
+        # 사슬 두 고리: 비스듬히 맞물린 둥근 막대 두 개
+        def ring(cx, cy):
+            path = QPainterPath()
+            path.addRoundedRect(cx - 6.2, cy - 3.4, 12.4, 6.8, 3.4, 3.4)
+            from PySide6.QtGui import QTransform
+            return QTransform().translate(cx, cy).rotate(-45).translate(-cx, -cy).map(path)
+        return [ring(8.6, 15.4), ring(15.4, 8.6)], []
     if name == "phone":
         return [_rect(7, 2.5, 10, 19, 2.2), _line(10.5, 18.5, 13.5, 18.5)], []
     if name == "laptop":
@@ -174,7 +182,7 @@ def _shape(name: str, lift: float = 0.0):
 
 NAMES = ("chevron-down", "chevron-up", "chevron-right", "chevron-left", "check", "dot", "compress", "extract",
          "folder", "file", "file-alert", "info", "check-circle", "warning", "danger", "lock", "eye", "eye-off",
-         "update", "no-popup", "glyph", "shield-check", "envelope", "bell", "message", "clipboard", "phone", "laptop",
+         "update", "no-popup", "glyph", "shield-check", "envelope", "bell", "message", "clipboard", "phone", "laptop", "link",
          "sliders", "send", "close", "copy", "search", "plus", "to-phone", "to-pc")
 
 

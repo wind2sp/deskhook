@@ -29,6 +29,8 @@ class GroupState:
         self.peers: list[dict] = []
         self.active_pc = ""
         self.phone: dict = {}
+        self.sms_in: "OrderedDict[str, dict]" = OrderedDict()   # 받은 문자(문자 앱 알림에서). 이 PC 메모리에만
+        self.clip_recent: deque = deque(maxlen=5)               # 최근 함께 쓴 클립보드. 디스크에 저장하지 않는다
         self._seen_clips: deque = deque(maxlen=50)
         self._last_clip_hash = ""          # 마지막으로 이 PC 클립보드에 넣었거나 보낸 내용
 
@@ -37,6 +39,8 @@ class GroupState:
         """메시지를 상태에 반영. 화면이 할 일을 돌려준다: 'clip_set'(클립보드에 넣기), 'toast'(알림 띄우기), None."""
         if t == "snapshot":
             self.notifs = OrderedDict((n["key"], n) for n in (m.get("notifs") or []) if n.get("key"))
+            for n in self.notifs.values():
+                self._keep_sms(n)
             self.sms_log = list(m.get("sms_log") or [])
             self.file_log = list(m.get("file_log") or [])
             self.peers = list(m.get("peers") or [])
@@ -57,6 +61,7 @@ class GroupState:
             new = key not in self.notifs
             self.notifs.pop(key, None)
             self.notifs[key] = {k: m.get(k) for k in ("key", "app", "pkg", "title", "text", "time", "sms_from")}
+            self._keep_sms(self.notifs[key])
             return "toast" if new and self.should_toast() else None
         elif t == "notif_removed":
             self.notifs.pop(m.get("key"), None)
@@ -90,6 +95,7 @@ class GroupState:
         if cid:
             self._seen_clips.append(cid)
         self.clip = {"id": cid, "text": text, "origin": m.get("origin"), "time": m.get("time") or int(time.time() * 1000)}
+        self._remember_clip()
         if not self.settings.get("clip_share", True) or text_hash(text) == self._last_clip_hash:
             return None
         self._last_clip_hash = text_hash(text)
@@ -111,8 +117,26 @@ class GroupState:
     def mark_sent_clip(self, cid: str, text: str):
         self._seen_clips.append(cid)
         self.clip = {"id": cid, "text": text, "origin": self.my_id, "time": int(time.time() * 1000)}
+        self._remember_clip()
 
     # ---------------------------------------------------------------- 판단
+    def _keep_sms(self, n: dict):
+        """문자 앱 알림을 받은 문자로 남긴다(알림을 지워도 대화에는 남게). 최근 200개."""
+        if not n.get("sms_from") or not n.get("text"):
+            return
+        self.sms_in.pop(n["key"], None)
+        self.sms_in[n["key"]] = {"from": n["sms_from"], "name": n.get("title") or "", "body": n["text"],
+                                 "time": n.get("time") or int(time.time() * 1000)}
+        while len(self.sms_in) > 200:
+            self.sms_in.popitem(last=False)
+
+    def _remember_clip(self):
+        if self.clip.get("text"):
+            for x in list(self.clip_recent):
+                if x.get("text") == self.clip["text"]:
+                    self.clip_recent.remove(x)
+            self.clip_recent.appendleft(dict(self.clip))
+
     def should_toast(self) -> bool:
         """소리·팝업은 '지금 쓰는 PC'에서만. 아무도 안 쓰면(빈 값) 모든 PC."""
         return bool(self.settings.get("toast", True)) and self.active_pc in ("", self.my_id)

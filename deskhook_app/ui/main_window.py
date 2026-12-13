@@ -1,29 +1,34 @@
-"""주 창: 왼쪽 메뉴(알림·문자·파일·클립보드·연결) + 오른쪽 내용. 상태는 app.state(그룹 상태)를 그대로 그린다.
+"""주 창: 왼쪽(폰 카드 + 메뉴) + 오른쪽 내용. 상태는 app.state(그룹 상태)를 그대로 그린다.
 
-배치 규칙은 docs/design-plan.md: 페이지 끝은 늘 빈칸(stretch), 목록은 선으로 나눈 행(RowList),
-빈 상태는 제목 바로 아래(EmptyState), 연결이 없으면 제목 아래 한 줄(OfflineBar).
+배치는 docs/design-plan-v2.md: 사이드바 맨 위 폰 카드, 한 줄 페이지 머리, 앱 타일이 붙은 알림,
+대화형 문자, 폰-PC 나무, 코드 패널. 장식 대신 구조·기기·정체성·글자 위계로 밋밋함을 던다.
 """
 from __future__ import annotations
 
+import re
+import socket
+import time
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, QTimer, QUrl
-from PySide6.QtGui import QActionGroup, QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
-                               QPlainTextEdit, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer, QUrl
+from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+                               QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+                               QVBoxLayout, QWidget)
 
 from .. import __version__, i18n
 from ..bridge import PORT, lan_ips_ranked, primary_ip
-from ..common import HOMEPAGE, REPO, human_size, human_time, open_folder
+from ..common import HOMEPAGE, REPO, human_size, open_folder, resource
 from ..i18n import tr
-from . import icons, theme
+from . import art, icons, theme
 from .widgets import (AboutDialog, DropArea, Dot, ElideLabel, EmptyState, OfflineBar, RowList, ZMenu, app_icon,
                       button, field, label, notice, repolish)
 
 PAGES = ("notifs", "sms", "files", "clip", "link")
-NAV_ICON = {"notifs": "bell", "sms": "message", "files": "file", "clip": "clipboard", "link": "phone"}
+NAV_ICON = {"notifs": "bell", "sms": "message", "files": "file", "clip": "clipboard", "link": "link"}
 
 
+# ------------------------------------------------------------------ 작은 도우미
 def _hbox(*items, spacing=8) -> QHBoxLayout:
     h = QHBoxLayout()
     h.setContentsMargins(0, 0, 0, 0)
@@ -40,24 +45,161 @@ def _hbox(*items, spacing=8) -> QHBoxLayout:
     return h
 
 
+def _hm(ms) -> str:
+    try:
+        return time.strftime("%H:%M", time.localtime(float(ms) / 1000))
+    except (TypeError, ValueError):
+        return ""
+
+
+def _when(ms) -> str:
+    """오늘이면 시:분, 아니면 날짜."""
+    return _hm(ms) if _day_key(ms) == time.strftime("%Y-%m-%d") else _day_label(ms)
+
+
+def _day_key(ms) -> str:
+    try:
+        return time.strftime("%Y-%m-%d", time.localtime(float(ms) / 1000))
+    except (TypeError, ValueError):
+        return ""
+
+
+def _day_label(ms) -> str:
+    k = _day_key(ms)
+    today = time.strftime("%Y-%m-%d")
+    yest = time.strftime("%Y-%m-%d", time.localtime(time.time() - 86400))
+    if k == today:
+        return tr("date.today")
+    if k == yest:
+        return tr("date.yesterday")
+    t = time.localtime(float(ms) / 1000)
+    return tr("date.md", m=t.tm_mon, d=t.tm_mday)
+
+
+def _overline(text: str) -> QLabel:
+    lb = label(text, "overline")
+    lb.setContentsMargins(0, 16, 0, 6)
+    lb.setProperty("plain", True)
+    return lb
+
+
+def _with_days(items: list[dict], make, key="time") -> list[QWidget]:
+    """최신이 위, 날짜가 바뀔 때마다 '오늘·어제·12월 11일' 머리."""
+    out, last = [], None
+    for it in items:
+        d = _day_key(it.get(key))
+        if d != last:
+            out.append(_overline(_day_label(it.get(key))))
+            last = d
+        out.append(make(it))
+    return out
+
+
+def _clear(box, group=None):
+    """레이아웃 비우기(지운 위젯이 남아 겹쳐 그려지지 않게 숨기고 떼어 낸 뒤 지운다)."""
+    while box.count():
+        w = box.takeAt(0).widget()
+        if w:
+            if group is not None and isinstance(w, QPushButton):
+                group.removeButton(w)
+            w.hide()
+            w.setParent(None)
+            w.deleteLater()
+
+
+def _num(text: str, width: int | None = None) -> QLabel:
+    lb = label(text, "num")
+    lb.setAlignment(Qt.AlignRight | Qt.AlignTop)
+    if width:
+        lb.setFixedWidth(width)
+    return lb
+
+
+def _pix(pm: QPixmap, w: int, h: int | None = None) -> QLabel:
+    lb = QLabel()
+    lb.setPixmap(pm)
+    lb.setFixedSize(w, h or w)
+    return lb
+
+
+def _norm(num: str) -> str:
+    d = re.sub(r"\D", "", num or "")
+    if d.startswith("82") and len(d) > 9:
+        d = "0" + d[2:]
+    return d
+
+
+def _col_width(widget: QWidget, keys: list[str], extra: int = 8) -> int:
+    """네 언어 문구 중 가장 긴 것 기준 열 폭."""
+    import json
+    fm = widget.fontMetrics()
+    best = 0
+    for lang in i18n.LANGS:
+        try:
+            d = json.loads(resource("deskhook_app", "locales", f"{lang}.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        for k in keys:
+            best = max(best, fm.horizontalAdvance(d.get(k, "")))
+    return best + extra
+
+
+class Art(QWidget):
+    """그림 한 장(art 함수)을 그리는 칸."""
+
+    def __init__(self, w: int, h: int, draw):
+        super().__init__()
+        self.setFixedSize(w, h)
+        self._draw = draw
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+    def set_draw(self, draw):
+        self._draw = draw
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        self._draw(p, QRectF(self.rect()))
+        p.end()
+
+
+class TimerLine(QWidget):
+    """코드 남은 시간: 2px 선이 1초마다 줄어든다(움직임 = 실제 상태 변화)."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedHeight(2)
+        self.frac = 1.0
+
+    def set_frac(self, f: float):
+        self.frac = max(0.0, min(1.0, f))
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.fillRect(self.rect(), QColor(theme.PROGRESS_TRACK))
+        w = int(self.width() * self.frac)
+        p.fillRect(0, 0, w, 2, QColor(theme.ACCENT if self.frac > 0.1 else theme.MUTED))
+        p.end()
+
+
 class Page(QWidget):
-    """제목 줄(제목 + 오른쪽 동작) → 설명 한 줄 → (연결 안 됨 줄) → 내용."""
+    """한 줄 머리(제목 + 요약 + 오른쪽 동작) → (연결 안 됨 줄) → 내용."""
 
     def __init__(self, title_key: str, on_connect=None):
         super().__init__()
         self.setObjectName("page")
         v = QVBoxLayout(self)
-        v.setContentsMargins(32, 24, 32, 24)
+        v.setContentsMargins(32, 22, 32, 20)
         v.setSpacing(0)
         self.head = QHBoxLayout()
-        self.head.setSpacing(8)
-        self.head.addWidget(label(tr(title_key), "title"))
+        self.head.setSpacing(10)
+        t = label(tr(title_key), "title")
+        self.head.addWidget(t, 0, Qt.AlignBaseline)
+        self.sub = label("", "caption")
+        self.head.addWidget(self.sub, 0, Qt.AlignBaseline)
         self.head.addStretch(1)
         v.addLayout(self.head)
-        v.addSpacing(2)
-        self.sub = ElideLabel()
-        self.sub.setObjectName("caption")
-        v.addWidget(self.sub)
         v.addSpacing(16)
         self.offline = OfflineBar(on_connect) if on_connect else None
         if self.offline:
@@ -73,40 +215,96 @@ class Page(QWidget):
             self.offline_gap.setVisible(not connected)
 
 
-def _row_widget(margins=(16, 12, 12, 12)) -> tuple[QWidget, QHBoxLayout]:
-    w = QWidget()
+class HoverRow(QWidget):
+    """마우스를 올리거나 안에 초점이 있을 때만 보이는 단추(✕ 등)를 가진 행."""
+
+    def __init__(self):
+        super().__init__()
+        self.hover_only: list[QWidget] = []
+
+    def enterEvent(self, e):
+        for w in self.hover_only:
+            w.setVisible(True)
+        super().enterEvent(e)
+
+    def leaveEvent(self, e):
+        for w in self.hover_only:
+            if not w.hasFocus():
+                w.setVisible(False)
+        super().leaveEvent(e)
+
+
+def _row(margins=(8, 12, 8, 12), hover=False) -> tuple[QWidget, QHBoxLayout]:
+    w = HoverRow() if hover else QWidget()
     h = QHBoxLayout(w)
     h.setContentsMargins(*margins)
     h.setSpacing(12)
     return w, h
 
 
-def _col_width(widget: QWidget, keys: list[str], extra: int = 8) -> int:
-    """네 언어 문구 중 가장 긴 것 기준 열 폭."""
-    import json
-    from ..common import resource
-    fm = widget.fontMetrics()
-    best = 0
-    for lang in i18n.LANGS:
-        try:
-            d = json.loads(resource("deskhook_app", "locales", f"{lang}.json").read_text("utf-8"))
-        except (OSError, ValueError):
-            continue
-        for k in keys:
-            best = max(best, fm.horizontalAdvance(d.get(k, "")))
-    return best + extra
+class PeerTree(QWidget):
+    """연결 화면: 폰에서 내려오는 줄기와 PC 행마다 들어가는 가지. 지금 쓰는 PC 길은 파랑, 끊긴 PC는 점선."""
+
+    GUTTER = 40
+
+    def __init__(self):
+        super().__init__()
+        self.box = QVBoxLayout(self)
+        self.box.setContentsMargins(self.GUTTER, 0, 0, 0)
+        self.box.setSpacing(0)
+        self.rows: list[tuple[QWidget, str]] = []        # (행, 'active'·'on'·'off'·'add')
+
+    def set_rows(self, rows: list[tuple[QWidget, str]]):
+        _clear(self.box)
+        self.rows = rows
+        for w, _ in rows:
+            self.box.addWidget(w)
+        self.update()
+
+    def paintEvent(self, e):
+        if not self.rows:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        x = 20.5
+        ys = [w.geometry().center().y() for w, _ in self.rows]
+        active_i = next((i for i, (_, k) in enumerate(self.rows) if k == "active"), None)
+        # 줄기
+        p.setPen(QPen(QColor(theme.TREE), 1))
+        p.drawLine(QPointF(x, 0), QPointF(x, ys[-1]))
+        if active_i is not None:
+            p.setPen(QPen(QColor(theme.ACCENT), 1.5))
+            p.drawLine(QPointF(x, 0), QPointF(x, ys[active_i]))
+        for (w, kind), y in zip(self.rows, ys):
+            if kind == "active":
+                pen = QPen(QColor(theme.ACCENT), 1.5)
+            elif kind in ("off", "add"):
+                pen = QPen(QColor(theme.FAINT), 1, Qt.CustomDashLine)
+                pen.setDashPattern([2, 3])
+            else:
+                pen = QPen(QColor(theme.TREE), 1)
+            p.setPen(pen)
+            path = QPainterPath(QPointF(x, y - 8))
+            path.quadTo(QPointF(x, y), QPointF(x + 8, y))
+            path.lineTo(QPointF(self.GUTTER - 4, y))
+            p.drawPath(path)
+        p.end()
 
 
+# ================================================================== 주 창
 class MainWindow(QMainWindow):
     def __init__(self, app):
         super().__init__()
         self.app = app
         self.cfg = app.cfg
         self.setWindowIcon(app_icon())
-        self.resize(940, 640)
-        self.setMinimumSize(760, 520)
+        self.resize(980, 660)
+        self.setMinimumSize(780, 540)
         self.setAcceptDrops(True)
         self._add_pc_open = False
+        self._notifs_seen_at = 0          # 알림 화면을 마지막으로 본 때(새 알림 점 기준)
+        self._thread = None                # 열린 문자 대화(정규화한 번호), "" = 새 문자
+        self._thread_seen: dict[str, int] = {}
 
         root = QWidget()
         root.setObjectName("page")
@@ -127,18 +325,63 @@ class MainWindow(QMainWindow):
         self._tick.setInterval(1000)
         self._tick.timeout.connect(self._refresh_code)
         self._tick.start()
+        self._seen_timer = QTimer(self)
+        self._seen_timer.setSingleShot(True)
+        self._seen_timer.timeout.connect(self._mark_notifs_seen)
         self.refresh()
         self.go("link" if not self.app.paired() else "notifs")
 
-    # ------------------------------------------------------------ 왼쪽 메뉴
+    # ------------------------------------------------------------ 사이드바
     def _sidebar(self) -> QWidget:
         bar = QFrame()
         bar.setObjectName("sidebar")
         bar.setFixedWidth(208)
         v = QVBoxLayout(bar)
-        v.setContentsMargins(12, 18, 12, 14)
+        v.setContentsMargins(12, 14, 12, 14)
         v.setSpacing(2)
-        self.nav, self.nav_count = {}, {}
+        logo = QLabel()
+        pm = QPixmap(str(resource("assets", "app.png")))
+        if not pm.isNull():
+            logo.setPixmap(pm.scaled(18, 18, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        logo.setFixedSize(18, 18)
+        brand = QWidget()
+        brand.setLayout(_hbox(6, logo, label("Deskhook", "brand"), None, spacing=8))
+        brand.setFixedHeight(24)
+        v.addWidget(brand)
+        v.addSpacing(12)
+        # 폰 카드 — 앱 어디서나 "지금 어떤 폰과 함께인지"
+        self.card = QPushButton()
+        self.card.setObjectName("phonecard")
+        self.card.setCursor(Qt.PointingHandCursor)
+        self.card.setFixedHeight(76)
+        self.card.clicked.connect(lambda: self.go("link"))
+        ch = QHBoxLayout(self.card)
+        ch.setContentsMargins(12, 0, 8, 0)
+        ch.setSpacing(12)
+        self._card_state = ("none", False)
+        self.card_art = Art(24, 40, lambda p, r: art.draw_phone(p, r, *self._card_state))
+        ch.addWidget(self.card_art)
+        cv = QVBoxLayout()
+        cv.setSpacing(1)
+        cv.addStretch(1)
+        self.card_name = ElideLabel(kind="h3", mode=Qt.ElideRight)
+        self.card_dot = Dot(False)
+        self.card_state = label("", "caption")
+        self.card_pcs = label("", "caption")
+        cv.addWidget(self.card_name)
+        cv.addLayout(_hbox(self.card_dot, self.card_state, None, spacing=5))
+        cv.addWidget(self.card_pcs)
+        cv.addStretch(1)
+        ch.addLayout(cv, 1)
+        for w in (self.card_name, self.card_dot, self.card_state, self.card_pcs):
+            w.setAttribute(Qt.WA_TransparentForMouseEvents)
+        v.addWidget(self.card)
+        v.addSpacing(10)
+        line = QFrame()
+        line.setObjectName("line")
+        v.addWidget(line)
+        v.addSpacing(10)
+        self.nav, self.nav_count, self.nav_new = {}, {}, {}
         group = QButtonGroup(self)
         group.setExclusive(True)
         for key in PAGES:
@@ -147,11 +390,18 @@ class MainWindow(QMainWindow):
             b.setFixedHeight(theme.H_NAV)
             bl = QHBoxLayout(b)
             bl.setContentsMargins(0, 0, 12, 0)
+            bl.setSpacing(6)
             bl.addStretch(1)
+            new = QLabel()
+            new.setFixedSize(6, 6)
+            new.setStyleSheet(f"background: {theme.NEW}; border-radius: 3px;")
+            new.hide()
             cnt = label("", "navcount")
-            cnt.setAttribute(Qt.WA_TransparentForMouseEvents)
+            for w in (new, cnt):
+                w.setAttribute(Qt.WA_TransparentForMouseEvents)
+            bl.addWidget(new, 0, Qt.AlignVCenter)
             bl.addWidget(cnt)
-            self.nav_count[key] = cnt
+            self.nav_count[key], self.nav_new[key] = cnt, new
             group.addButton(b)
             self.nav[key] = b
             v.addWidget(b)
@@ -159,30 +409,7 @@ class MainWindow(QMainWindow):
         self.update_btn = button("", "badge", lambda: self.app.updates.ask(), icon="update", icon_px=14)
         self.update_btn.setVisible(False)
         v.addWidget(self.update_btn)
-        v.addSpacing(8)
-        line = QFrame()
-        line.setObjectName("line")
-        v.addWidget(line)
-        v.addSpacing(8)
-        # 폰 블록 — 누르면 연결 화면
-        self.phone_btn = QPushButton()
-        self.phone_btn.setObjectName("phoneblock")
-        self.phone_btn.setCursor(Qt.PointingHandCursor)
-        self.phone_btn.setFixedHeight(52)
-        self.phone_btn.clicked.connect(lambda: self.go("link"))
-        pv = QVBoxLayout(self.phone_btn)
-        pv.setContentsMargins(12, 7, 12, 7)
-        pv.setSpacing(2)
-        self.phone_name = ElideLabel()
-        self.phone_name.setObjectName("h3")
-        self.phone_dot = Dot(False)
-        self.phone_state = label("", "caption")
-        pv.addWidget(self.phone_name)
-        pv.addLayout(_hbox(self.phone_dot, self.phone_state, None, spacing=6))
-        for w in (self.phone_name, self.phone_state, self.phone_dot):
-            w.setAttribute(Qt.WA_TransparentForMouseEvents)
-        v.addWidget(self.phone_btn)
-        v.addSpacing(4)
+        v.addSpacing(6)
         more = button(tr("top.more"), "navflat", icon="sliders", icon_px=14)
         more.setFixedHeight(theme.H_FLAT)
 
@@ -198,8 +425,19 @@ class MainWindow(QMainWindow):
         self.nav[key].setChecked(True)
         for k, b in self.nav.items():
             b.setIcon(icons.icon(NAV_ICON[k], theme.ACCENT if k == key else theme.INK2, 16))
+        self.card.setProperty("current", key == "link")
+        repolish(self.card)
         if key == "link":
             self._refresh_code()
+        if key == "notifs":
+            self._seen_timer.start(1500)      # 바로 지우면 어떤 것이 새것이었는지 볼 틈이 없다
+        if key == "sms" and self._thread:
+            self._thread_seen[self._thread] = int(time.time() * 1000)
+
+    def _mark_notifs_seen(self):
+        if self.stack.currentWidget() is self.pages["notifs"]:
+            self._notifs_seen_at = int(time.time() * 1000)
+            self.refresh()
 
     def set_update(self, version: str, important: bool):
         self.update_btn.setText(tr("upd.menu_install", new=version))
@@ -223,7 +461,7 @@ class MainWindow(QMainWindow):
         a.setChecked(bool(self.cfg.get("autostart", True)))
         a.triggered.connect(self.app.set_autostart)
         m.addSeparator()
-        if not getattr(self.app.updates, "pending", None):      # 새 버전이 있으면 왼쪽 배지가 대신한다
+        if not getattr(self.app.updates, "pending", None):
             m.addAction(tr("menu.check_update"), lambda: self.app.updates.check(manual=True))
         a = m.addAction(tr("menu.auto_update"))
         a.setCheckable(True)
@@ -258,92 +496,237 @@ class MainWindow(QMainWindow):
         return p
 
     def _notif_row(self, n: dict) -> QWidget:
-        w, h = _row_widget()
+        w, h = _row(hover=True)
+        h.setAlignment(Qt.AlignTop)
+        new = QLabel()
+        new.setFixedSize(12, 32)
+        if (n.get("time") or 0) > self._notifs_seen_at:
+            pm = QPixmap(12, 32)
+            pm.fill(Qt.transparent)
+            pp = QPainter(pm)
+            pp.setRenderHint(QPainter.Antialiasing)
+            pp.setPen(Qt.NoPen)
+            pp.setBrush(QColor(theme.NEW))
+            pp.drawEllipse(QRectF(3, 13, 6, 6))
+            pp.end()
+            new.setPixmap(pm)
+        h.addWidget(new, 0, Qt.AlignTop)
+        appname = n.get("app") or n.get("pkg") or "?"
+        if n.get("sms_from"):
+            tile = art.tile_pixmap("sms", color=theme.ACCENT, icon="message")
+        else:
+            tile = art.tile_pixmap(n.get("pkg") or appname, appname)
+        h.addWidget(_pix(tile, 32), 0, Qt.AlignTop)
         col = QVBoxLayout()
         col.setSpacing(2)
-        col.addWidget(label(f"{n.get('app') or n.get('pkg') or ''}  ·  {human_time(n.get('time'))}", "caption"))
-        if n.get("title"):
-            col.addWidget(label(n["title"], "h3"))
+        top = QHBoxLayout()
+        top.setSpacing(8)
+        t = ElideLabel(kind="h3", mode=Qt.ElideRight)
+        t.setText(n.get("title") or appname)
+        top.addWidget(t, 1)
+        col.addLayout(top)
+        meta = label(appname, "caption")
+        col.addWidget(meta)
         if n.get("text"):
             text = n["text"]
             lines = text.splitlines()
-            if len(lines) > 3:
-                text = "\n".join(lines[:3]) + "…"
-            t = label(text, "body2", True)
-            t.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            col.addWidget(t)
+            if len(lines) > 2:
+                text = "\n".join(lines[:2]) + "…"
+            body = label(text, "body2", True)
+            body.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            col.addWidget(body)
         h.addLayout(col, 1)
-        acts = QHBoxLayout()
-        acts.setSpacing(4)
+        h.addWidget(_num(_hm(n.get("time")), 44), 0, Qt.AlignTop)
+        acts = QWidget()
+        acts.setFixedWidth(96)
+        al = QHBoxLayout(acts)
+        al.setContentsMargins(0, 0, 0, 0)
+        al.setSpacing(2)
+        al.addStretch(1)
         if n.get("sms_from"):
-            acts.addWidget(button(tr("notif.reply"), "rowlink", lambda _c=False, to=n["sms_from"]: self.reply_to(to)))
+            al.addWidget(button(tr("notif.reply"), "rowlink", lambda _c=False, x=n: self.reply_to(x["sms_from"])))
         x = button("", "icon", lambda _c=False, k=n["key"]: self.app.dismiss(k), icon="close", icon_px=14)
         x.setToolTip(tr("notif.dismiss"))
-        acts.addWidget(x)
-        h.addLayout(acts)
-        h.setAlignment(acts, Qt.AlignTop)
+        x.hide()
+        w.hover_only.append(x)
+        al.addWidget(x)
+        h.addWidget(acts, 0, Qt.AlignTop)
         return w
 
-    def _fill_notifs(self, phone: str):
-        items = self.app.state.notif_list()
+    def _fill_notifs(self):
+        items = sorted(self.app.state.notif_list(), key=lambda n: n.get("time") or 0, reverse=True)
         p = self.pages["notifs"]
-        p.sub.setText(tr("page.notifs_sub", phone=phone, n=len(items)) if self.app.paired() else "")
-        self.notif_rows.set_rows([self._notif_row(n) for n in items])
+        p.sub.setText(tr("page.notifs_last", time=_hm(items[0].get("time"))) if items else "")
+        self.notif_rows.set_rows(_with_days(items, self._notif_row))
         if not self.app.paired():
-            self.notif_empty.show_state("phone", tr("empty.nophone_title"), tr("notif.need_pair"),
-                                        tr("empty.connect_btn"), lambda: self.go("link"))
+            self.notif_empty.show_state("faint", tr("empty.nophone_title"), tr("notif.need_pair"),
+                                        tr("empty.connect_btn"), lambda: self.go("link"), scene="notifs")
         else:
-            self.notif_empty.show_state("bell", tr("empty.notifs_title"), tr("empty.notifs_text"))
+            self.notif_empty.show_state("", tr("empty.notifs_title"), tr("empty.notifs_text"), scene="notifs")
         self.notif_empty.setVisible(not items)
         self.notif_spacer.setVisible(not items)
         self.notif_rows.setVisible(bool(items))
         self.clear_btn.setVisible(bool(items))
         self.nav_count["notifs"].setText(str(len(items)) if items else "")
+        has_new = any((n.get("time") or 0) > self._notifs_seen_at for n in items)
+        self.nav_new["notifs"].setVisible(has_new)
+        return has_new
 
     def _dismiss_all(self):
         for n in self.app.state.notif_list():
             self.app.dismiss(n["key"])
 
-    # ------------------------------------------------------------ 문자
+    # ------------------------------------------------------------ 문자 (대화)
     def _sms_page(self) -> QWidget:
         p = Page("nav.sms", on_connect=lambda: self.go("link"))
-        p.v.addWidget(label(tr("sms.to"), "h3"))
-        p.v.addSpacing(8)
-        self.sms_to = field(tr("sms.to_hint"))
-        p.v.addWidget(self.sms_to)
-        p.v.addSpacing(12)
-        p.v.addWidget(label(tr("sms.body"), "h3"))
-        p.v.addSpacing(8)
+        p.head.addWidget(button(tr("sms.new"), "flat", self._new_thread, icon="plus", icon_px=14))
+        self.sms_stack = QStackedWidget()
+        # 빈 상태
+        ew = QWidget()
+        ev = QVBoxLayout(ew)
+        ev.setContentsMargins(0, 0, 0, 0)
+        self.sms_empty = EmptyState()
+        ev.addWidget(self.sms_empty)
+        ev.addStretch(1)
+        self.sms_stack.addWidget(ew)
+        # 대화판: 목록 | 대화
+        board = QFrame()
+        board.setObjectName("panel")
+        bh = QHBoxLayout(board)
+        bh.setContentsMargins(0, 0, 0, 0)
+        bh.setSpacing(0)
+        tl = QFrame()
+        tl.setObjectName("threads")
+        tl.setFixedWidth(220)
+        tv = QVBoxLayout(tl)
+        tv.setContentsMargins(0, 0, 0, 0)
+        tv.setSpacing(0)
+        self.thread_scroll = QScrollArea()
+        self.thread_scroll.setObjectName("rows")
+        self.thread_scroll.setWidgetResizable(True)
+        self.thread_scroll.setFrameShape(QFrame.NoFrame)
+        self.thread_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        tb = QWidget()
+        tb.setObjectName("rowsbody")
+        self.thread_box = QVBoxLayout(tb)
+        self.thread_box.setContentsMargins(0, 0, 0, 0)
+        self.thread_box.setSpacing(0)
+        self.thread_scroll.setWidget(tb)
+        tv.addWidget(self.thread_scroll)
+        self.thread_group = QButtonGroup(self)
+        bh.addWidget(tl)
+        view = QWidget()
+        vv = QVBoxLayout(view)
+        vv.setContentsMargins(0, 0, 0, 0)
+        vv.setSpacing(0)
+        head = QFrame()
+        head.setObjectName("threadhead")
+        head.setFixedHeight(52)
+        hh = QHBoxLayout(head)
+        hh.setContentsMargins(16, 0, 16, 0)
+        hh.setSpacing(8)
+        self.th_name = label("", "h3")
+        self.th_num = label("", "caption")
+        self.th_to = field(tr("sms.to_hint"))
+        hh.addWidget(self.th_name)
+        hh.addWidget(self.th_num)
+        hh.addWidget(self.th_to, 1)
+        hh.addStretch(1)
+        vv.addWidget(head)
+        self.bubble_scroll = QScrollArea()
+        self.bubble_scroll.setObjectName("rows")
+        self.bubble_scroll.setWidgetResizable(True)
+        self.bubble_scroll.setFrameShape(QFrame.NoFrame)
+        self.bubble_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        bb = QWidget()
+        bb.setObjectName("rowsbody")
+        self.bubble_box = QVBoxLayout(bb)
+        self.bubble_box.setContentsMargins(16, 8, 16, 12)
+        self.bubble_box.setSpacing(4)
+        self.bubble_scroll.setWidget(bb)
+        vv.addWidget(self.bubble_scroll, 1)
+        comp = QFrame()
+        comp.setObjectName("composer")
+        cv = QVBoxLayout(comp)
+        cv.setContentsMargins(12, 10, 12, 8)
+        cv.setSpacing(4)
         self.sms_body = QPlainTextEdit()
         self.sms_body.setObjectName("compose")
-        self.sms_body.setFixedHeight(96)
-        self.sms_body.textChanged.connect(self._sms_count)
-        p.v.addWidget(self.sms_body)
-        p.v.addSpacing(8)
-        self.sms_len = label(tr("sms.chars", n=0), "caption")
+        self.sms_body.setPlaceholderText(tr("sms.body_hint"))
+        self.sms_body.setFixedHeight(40)
+        self.sms_body.textChanged.connect(self._sms_changed)
+        self.sms_body.installEventFilter(self)
         self.sms_send = button(tr("sms.send"), "primary", self._send_sms, icon="send")
-        p.v.addLayout(_hbox(self.sms_len, None, self.sms_send))
-        p.v.addSpacing(24)
-        p.v.addWidget(label(tr("sms.log"), "h2"))
-        p.v.addSpacing(8)
-        self.sms_empty = EmptyState()
-        self.sms_rows = RowList()
-        p.v.addWidget(self.sms_empty)
-        p.v.addWidget(self.sms_rows, 1)
-        self.sms_spacer = QWidget()
-        p.v.addWidget(self.sms_spacer, 1)
+        cv.addLayout(_hbox(self.sms_body, self.sms_send))
+        self.sms_len = label(tr("sms.chars", n=0), "faintcap")
+        cv.addLayout(_hbox(self.sms_len, None, label(tr("sms.enter_hint"), "faintcap")))
+        vv.addWidget(comp)
+        bh.addWidget(view, 1)
+        self.sms_stack.addWidget(board)
+        p.v.addWidget(self.sms_stack, 1)
         return p
 
-    def reply_to(self, number: str):
-        self.sms_to.setText(number)
+    def eventFilter(self, obj, e):
+        if obj is self.sms_body and e.type() == QEvent.KeyPress and e.key() in (Qt.Key_Return, Qt.Key_Enter) \
+                and not (e.modifiers() & Qt.ShiftModifier):
+            self._send_sms()
+            return True
+        return super().eventFilter(obj, e)
+
+    def _threads(self) -> dict[str, dict]:
+        st = self.app.state
+        th: dict[str, dict] = {}
+        for m in st.sms_in.values():
+            k = _norm(m["from"])
+            t = th.setdefault(k, {"num": m["from"], "name": "", "msgs": [], "last_in": 0})
+            if m.get("name") and _norm(m["name"]) != k:
+                t["name"] = m["name"]
+            t["msgs"].append({"dir": "in", "body": m["body"], "time": m["time"]})
+            t["last_in"] = max(t["last_in"], m["time"])
+        for e in st.sms_log:
+            k = _norm(e.get("to", ""))
+            if not k:
+                continue
+            t = th.setdefault(k, {"num": e.get("to", ""), "name": "", "msgs": [], "last_in": 0})
+            t["msgs"].append({"dir": "out", "body": e.get("body", ""), "time": e.get("time") or 0,
+                              "state": e.get("state", ""), "by": e.get("by"), "entry": e})
+        for t in th.values():
+            t["msgs"].sort(key=lambda m: m["time"])
+            t["last"] = t["msgs"][-1]["time"] if t["msgs"] else 0
+        return dict(sorted(th.items(), key=lambda kv: kv[1]["last"], reverse=True))
+
+    def _new_thread(self):
+        self._thread = ""
         self.go("sms")
+        self.refresh()
+        self.th_to.setFocus()
+
+    def _open_thread(self, k: str):
+        self._thread = k
+        self._thread_seen[k] = int(time.time() * 1000)
+        self.refresh()
         self.sms_body.setFocus()
 
-    def _sms_count(self):
-        self.sms_len.setText(tr("sms.chars", n=len(self.sms_body.toPlainText())))
+    def reply_to(self, number: str):
+        self._thread = _norm(number)
+        self._reply_num = number
+        self.go("sms")
+        self.refresh()
+        self.sms_body.setFocus()
+
+    def _sms_changed(self):
+        n = len(self.sms_body.toPlainText())
+        self.sms_len.setText(tr("sms.chars", n=n))
+        lines = max(1, int(self.sms_body.document().size().height()))
+        self.sms_body.setFixedHeight(max(40, min(120, 18 * lines + 22)))
 
     def _send_sms(self):
-        to, body = self.sms_to.text().strip(), self.sms_body.toPlainText().strip()
+        if self._thread:
+            th = self._threads().get(self._thread)
+            to = th["num"] if th else getattr(self, "_reply_num", self._thread)
+        else:
+            to = self.th_to.text().strip()
+        body = self.sms_body.toPlainText().strip()
         if not to or not body:
             notice(self, "warning", tr("sms.need_both"))
             return
@@ -351,66 +734,162 @@ class MainWindow(QMainWindow):
             notice(self, "warning", tr("common.not_connected"))
             return
         self.sms_body.clear()
+        self._thread = _norm(to)
+        self.th_to.clear()
 
     def _retry_sms(self, e: dict):
-        self.sms_to.setText(e.get("to", ""))
         self.sms_body.setPlainText(e.get("body", ""))
         self.sms_body.setFocus()
 
-    def _sms_row(self, e: dict, state_w: int) -> QWidget:
-        w, h = _row_widget()
+    def _thread_row(self, k: str, t: dict) -> QPushButton:
+        b = QPushButton()
+        b.setObjectName("thread")
+        b.setCheckable(True)
+        b.setCursor(Qt.PointingHandCursor)
+        b.setFixedHeight(58)
+        b.clicked.connect(lambda _c=False, kk=k: self._open_thread(kk))
+        h = QHBoxLayout(b)
+        h.setContentsMargins(12, 0, 10, 0)
+        h.setSpacing(10)
+        name = t["name"] or t["num"]
+        tile = art.tile_pixmap(k, name, 28, icon=None if t["name"] else "phone")
+        h.addWidget(_pix(tile, 28))
         col = QVBoxLayout()
-        col.setSpacing(2)
-        by = self.app.pc_name(e.get("by"))
-        meta = ElideLabel()
-        meta.setObjectName("caption")
-        meta.setText(f"{e.get('to', '')}  ·  {human_time(e.get('time'))}" + (f"  ·  {tr('sms.by', pc=by)}" if by else ""))
-        col.addWidget(meta)
-        col.addWidget(label(e.get("body", ""), "", True))
+        col.setSpacing(1)
+        col.addStretch(1)
+        n = ElideLabel(kind="h3", mode=Qt.ElideRight)
+        n.setText(name)
+        last = t["msgs"][-1] if t["msgs"] else {}
+        s = ElideLabel(kind="caption", mode=Qt.ElideRight)
+        s.setText(last.get("body", "").replace("\n", " "))
+        col.addWidget(n)
+        col.addWidget(s)
+        col.addStretch(1)
         h.addLayout(col, 1)
-        st = e.get("state", "")
         right = QVBoxLayout()
-        right.setSpacing(2)
-        if st == "failed":
-            right.addWidget(label(tr("sms.state.failed"), "fail"), 0, Qt.AlignRight)
-            right.addWidget(button(tr("sms.retry"), "rowlink", lambda _c=False, x=e: self._retry_sms(x)), 0, Qt.AlignRight)
-        else:
-            right.addLayout(_hbox(None, Dot(st == "sent"), label(tr(f"sms.state.{st}") if st else "", "caption"), spacing=6))
+        right.setSpacing(4)
         right.addStretch(1)
-        box = QWidget()
-        box.setFixedWidth(state_w)
-        box.setLayout(right)
-        h.addWidget(box)
+        right.addWidget(_num(_when(t["last"])))
+        unread = t["last_in"] > self._thread_seen.get(k, 0) and k != self._thread
+        dot = QLabel()
+        dot.setFixedSize(6, 6)
+        if unread:
+            dot.setStyleSheet(f"background: {theme.NEW}; border-radius: 3px;")
+        right.addWidget(dot, 0, Qt.AlignRight)
+        right.addStretch(1)
+        h.addLayout(right)
+        for w in b.findChildren(QWidget):
+            w.setAttribute(Qt.WA_TransparentForMouseEvents)
+        b.setChecked(k == self._thread)
+        return b
+
+    def _bubble(self, m: dict, maxw: int) -> QWidget:
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(3)
+        out = m["dir"] == "out"
+        b = label(m["body"], "bubble_out" if out else "bubble_in", True)
+        b.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        b.setMaximumWidth(maxw)
+        b.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
+        meta = QHBoxLayout()
+        meta.setSpacing(5)
+        if out:
+            st = m.get("state", "")
+            by = self.app.pc_name(m.get("by"))
+            if st == "failed":
+                meta.addWidget(label(f"{_hm(m['time'])} · {tr('sms.state.failed')}", "fail"))
+                meta.addWidget(button(tr("sms.retry"), "rowlink", lambda _c=False, x=m["entry"]: self._retry_sms(x)))
+            else:
+                meta.addWidget(Dot(st == "sent"), 0, Qt.AlignVCenter)
+                txt = _hm(m["time"]) + (f" · {tr('sms.by', pc=by)}" if by else "") + (f" · {tr(f'sms.state.{st}')}" if st else "")
+                meta.addWidget(label(txt, "caption"))
+        else:
+            meta.addWidget(label(_hm(m["time"]), "caption"))
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        col = QVBoxLayout()
+        col.setSpacing(3)
+        col.addWidget(b, 0, Qt.AlignRight if out else Qt.AlignLeft)
+        mw = QWidget()
+        mw.setLayout(meta)
+        col.addWidget(mw, 0, Qt.AlignRight if out else Qt.AlignLeft)
+        if out:
+            row.addStretch(1)
+            row.addLayout(col)
+        else:
+            row.addLayout(col)
+            row.addStretch(1)
+        v.addLayout(row)
         return w
 
-    def _fill_sms(self, phone: str):
+    def _fill_sms(self):
         p = self.pages["sms"]
-        p.sub.setText(tr("page.sms_sub", phone=phone) if self.app.paired() else "")
-        log = list(reversed(self.app.state.sms_log))
-        sw = max(88, _col_width(self, ["sms.state.queued", "sms.state.sent", "sms.state.failed", "sms.retry"], 22))
-        self.sms_rows.set_rows([self._sms_row(e, sw) for e in log])
-        self.sms_empty.show_state("message", tr("empty.sms_title"), tr("empty.sms_text"))
-        self.sms_empty.setVisible(not log)
-        self.sms_spacer.setVisible(not log)
-        self.sms_rows.setVisible(bool(log))
+        th = self._threads()
+        p.sub.setText(tr("page.sms_threads", n=len(th)) if th else "")
+        if not th and self._thread is None:
+            self.sms_empty.show_state("", tr("empty.sms_title"), tr("empty.sms_text"),
+                                      tr("sms.new") if self.app.paired() else "", self._new_thread, scene="sms")
+            self.sms_stack.setCurrentIndex(0)
+            return
+        self.sms_stack.setCurrentIndex(1)
+        if self._thread is None or (self._thread and self._thread not in th and not hasattr(self, "_reply_num")):
+            self._thread = next(iter(th)) if th else ""
+        # 목록
+        _clear(self.thread_box, self.thread_group)
+        for k, t in th.items():
+            b = self._thread_row(k, t)
+            self.thread_group.addButton(b)
+            self.thread_box.addWidget(b)
+            ln = QFrame()
+            ln.setObjectName("rowline")
+            self.thread_box.addWidget(ln)
+        self.thread_box.addStretch(1)
+        # 대화
+        cur = th.get(self._thread) if self._thread else None
+        new = not self._thread
+        self.th_to.setVisible(new)
+        self.th_name.setVisible(not new)
+        self.th_num.setVisible(not new)
+        if cur:
+            self.th_name.setText(cur["name"] or cur["num"])
+            self.th_num.setText(cur["num"] if cur["name"] else "")
+        elif self._thread:
+            self.th_name.setText(getattr(self, "_reply_num", self._thread))
+            self.th_num.setText("")
+        _clear(self.bubble_box)
+        note = label(tr("sms.in_note"), "faintcap")
+        note.setAlignment(Qt.AlignCenter)
+        self.bubble_box.addWidget(note)
+        maxw = max(240, int((self.bubble_scroll.viewport().width() or 520) * 0.72))
+        last_day, last_dir = None, None
+        for m in (cur["msgs"] if cur else []):
+            d = _day_key(m["time"])
+            if d != last_day:
+                o = label(_day_label(m["time"]), "overline")
+                o.setAlignment(Qt.AlignCenter)
+                o.setContentsMargins(0, 12, 0, 4)
+                self.bubble_box.addWidget(o)
+                last_day, last_dir = d, None
+            if last_dir and last_dir != m["dir"]:
+                self.bubble_box.addSpacing(8)
+            self.bubble_box.addWidget(self._bubble(m, maxw))
+            last_dir = m["dir"]
+        self.bubble_box.addStretch(1)
+        QTimer.singleShot(0, lambda: self.bubble_scroll.verticalScrollBar().setValue(
+            self.bubble_scroll.verticalScrollBar().maximum()))
         self.sms_send.setEnabled(self.app.connected())
 
     # ------------------------------------------------------------ 파일
     def _files_page(self) -> QWidget:
         p = Page("nav.files", on_connect=lambda: self.go("link"))
+        self.files_send = button(tr("files.send_btn"), "primary", self._pick_files, icon="send")
+        p.head.addWidget(self.files_send)
         self.drop = DropArea(self._pick_files)
+        self.drop.pick.hide()
+        self.drop.setFixedHeight(64)
         p.v.addWidget(self.drop)
-        p.v.addSpacing(24)
-        p.v.addWidget(label(tr("files.folder"), "h3"))
-        p.v.addSpacing(8)
-        ic = QLabel()
-        ic.setPixmap(icons.pixmap("folder", theme.INK2, 16))
-        self.folder_label = ElideLabel(kind="body2", mode=Qt.ElideMiddle)
-        p.v.addLayout(_hbox(ic, self.folder_label, button(tr("files.open_folder"), "", self._open_folder),
-                            button(tr("files.change_folder"), "", self._change_folder)))
-        p.v.itemAt(p.v.count() - 1).layout().setStretch(1, 1)
-        p.v.addSpacing(24)
-        p.v.addWidget(label(tr("files.log"), "h2"))
         p.v.addSpacing(8)
         self.file_empty = EmptyState()
         self.file_rows = RowList()
@@ -418,6 +897,18 @@ class MainWindow(QMainWindow):
         p.v.addWidget(self.file_rows, 1)
         self.file_spacer = QWidget()
         p.v.addWidget(self.file_spacer, 1)
+        fl = QFrame()
+        fl.setObjectName("folderline")
+        fl.setFixedHeight(44)
+        ic = _pix(icons.pixmap("folder", theme.MUTED, 16), 16)
+        self.folder_label = ElideLabel(kind="body2", mode=Qt.ElideMiddle)
+        h = _hbox(ic, label(tr("files.folder"), "caption"), self.folder_label,
+                  button(tr("files.open_folder"), "flat", self._open_folder),
+                  button(tr("files.change_folder"), "flat", self._change_folder))
+        h.setStretch(2, 1)
+        h.setContentsMargins(0, 8, 0, 0)
+        fl.setLayout(h)
+        p.v.addWidget(fl)
         return p
 
     def _pick_files(self):
@@ -447,40 +938,71 @@ class MainWindow(QMainWindow):
             self.refresh()
 
     def _file_row(self, e: dict) -> QWidget:
-        w, h = _row_widget()
+        w, h = _row((8, 10, 8, 10))
         to_phone = e.get("dir") == "to_phone"
-        ic = QLabel()
-        ic.setPixmap(icons.pixmap("to-phone" if to_phone else "to-pc", theme.INK2, 16))
-        ic.setFixedSize(16, 16)
-        h.addWidget(ic, 0, Qt.AlignTop)
+        name = e.get("name", "")
+        mine = not to_phone and e.get("pc") == self.app.state.my_id
+        path = Path(self.cfg["download_dir"]) / name
+        thumb = None
+        if mine and art.file_kind(name) == "photo" and path.is_file() and path.stat().st_size < 20_000_000:
+            pm = QPixmap(str(path))
+            if not pm.isNull():
+                thumb = QPixmap(64, 64)
+                thumb.setDevicePixelRatio(2)
+                thumb.fill(Qt.transparent)
+                pp = QPainter(thumb)
+                pp.setRenderHint(QPainter.Antialiasing)
+                clip = QPainterPath()
+                clip.addRoundedRect(QRectF(0, 0, 32, 32), 6, 6)
+                pp.setClipPath(clip)
+                pp.drawPixmap(QRectF(0, 0, 32, 32), pm.scaled(64, 64, Qt.KeepAspectRatioByExpanding,
+                                                               Qt.SmoothTransformation), QRectF(0, 0, 64, 64))
+                pp.end()
+        h.addWidget(_pix(thumb, 32) if thumb else _pix(art.file_tile_pixmap(name), 28, 32))
         col = QVBoxLayout()
         col.setSpacing(2)
-        name = ElideLabel()
-        name.setText(e.get("name", ""))
-        col.addWidget(name)
+        n = ElideLabel(mode=Qt.ElideMiddle)
+        n.setText(name)
+        col.addWidget(n)
         direction = tr("files.to_phone") if to_phone else tr("files.to_pc", pc=self.app.pc_name(e.get("pc")) or "PC")
-        col.addWidget(label(f"{direction}  ·  {human_time(e.get('time'))}  ·  {human_size(int(e.get('size') or 0))}",
-                            "caption"))
+        meta = QHBoxLayout()
+        meta.setSpacing(6)
+        meta.addWidget(_pix(icons.pixmap("to-phone" if to_phone else "to-pc", theme.MUTED, 12), 12))
+        meta.addWidget(label(f"{direction}  ·  {human_size(int(e.get('size') or 0))}", "caption"))
+        meta.addStretch(1)
+        col.addLayout(meta)
         h.addLayout(col, 1)
-        if not to_phone and e.get("pc") == self.app.state.my_id:
-            path = Path(self.cfg["download_dir"]) / e.get("name", "")
-            h.addWidget(button(tr("files.show"), "rowlink",
-                               lambda _c=False, f=path: open_folder(f.parent, f)), 0, Qt.AlignTop)
+        h.addWidget(_num(_hm(e.get("time")), 44))
+        acts = QWidget()
+        acts.setFixedWidth(108)
+        al = QHBoxLayout(acts)
+        al.setContentsMargins(0, 0, 0, 0)
+        al.setSpacing(2)
+        al.addStretch(1)
+        if mine:
+            al.addWidget(button(tr("files.open"), "rowlink",
+                                lambda _c=False, f=path: QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))))
+            fb = button("", "icon", lambda _c=False, f=path: open_folder(f.parent, f), icon="folder", icon_px=14)
+            fb.setToolTip(tr("files.show"))
+            al.addWidget(fb)
+        h.addWidget(acts)
         return w
 
     def _fill_files(self):
         p = self.pages["files"]
         folder = Path(self.cfg["download_dir"])
-        p.sub.setText(tr("page.files_sub", folder=folder.name))
         self.folder_label.setText(str(folder))
-        log = list(reversed(self.app.state.file_log))
-        self.file_rows.set_rows([self._file_row(e) for e in log])
-        self.file_empty.show_state("file", tr("empty.files_title"), tr("empty.files_text"))
+        log = sorted(self.app.state.file_log, key=lambda e: e.get("time") or 0, reverse=True)
+        today = sum(1 for e in log if _day_key(e.get("time")) == time.strftime("%Y-%m-%d"))
+        p.sub.setText(tr("page.files_today", n=today) if today else "")
+        self.file_rows.set_rows(_with_days(log, self._file_row))
+        self.file_empty.show_state("", tr("empty.files_title"), tr("empty.files_text"), scene="files")
         self.file_empty.setVisible(not log)
         self.file_spacer.setVisible(not log)
         self.file_rows.setVisible(bool(log))
         on = self.app.connected()
         self.drop.setEnabled(on)
+        self.files_send.setEnabled(on)
 
     def dragEnterEvent(self, e):
         if e.mimeData().hasUrls() and self.app.connected():
@@ -500,8 +1022,17 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ 클립보드
     def _clip_page(self) -> QWidget:
         p = Page("nav.clip", on_connect=lambda: self.go("link"))
-        p.v.addWidget(label(tr("clip.hint"), "body2", True))
-        p.v.addSpacing(16)
+        p.v.addWidget(label(tr("clip.recent"), "h2"))
+        p.v.addSpacing(4)
+        p.v.addWidget(label(tr("clip.recent_note"), "faintcap"))
+        p.v.addSpacing(8)
+        self.clip_empty = EmptyState()
+        self.clip_rows = RowList()
+        p.v.addWidget(self.clip_empty)
+        p.v.addWidget(self.clip_rows)
+        p.v.addSpacing(24)
+        p.v.addWidget(label(tr("clip.settings"), "h2"))
+        p.v.addSpacing(8)
         self.clip_group = QCheckBox(tr("clip.share_group"))
         self.clip_group.clicked.connect(lambda c: self.app.set_group_setting("clip_share", c))
         p.v.addWidget(self.clip_group)
@@ -511,31 +1042,40 @@ class MainWindow(QMainWindow):
         self.clip_here = QCheckBox(tr("clip.share_here"))
         self.clip_here.clicked.connect(lambda c: self._set_cfg("clip_share_this_pc", c))
         p.v.addLayout(_hbox(24, self.clip_here, None, spacing=0))
-        p.v.addSpacing(24)
-        p.v.addWidget(label(tr("clip.latest"), "h2"))
-        p.v.addSpacing(4)
-        self.clip_meta = label("", "caption")
-        p.v.addWidget(self.clip_meta)
-        p.v.addSpacing(8)
-        self.clip_text = QPlainTextEdit()
-        self.clip_text.setObjectName("preview")
-        self.clip_text.setReadOnly(True)
-        p.v.addWidget(self.clip_text)
-        p.v.addSpacing(8)
-        self.clip_copy = button(tr("clip.copy"), "", self._copy_clip, icon="copy")
-        self.clip_copy_row = QWidget()
-        self.clip_copy_row.setLayout(_hbox(None, self.clip_copy))
-        p.v.addWidget(self.clip_copy_row)
-        self.clip_empty = EmptyState()
-        p.v.addWidget(self.clip_empty)
+        p.v.addSpacing(12)
+        p.v.addWidget(label(tr("clip.hint"), "caption", True))
         p.v.addStretch(1)
         return p
 
-    def _copy_clip(self):
-        t = self.app.state.clip.get("text") or ""
-        if t:
-            self.app.set_clipboard(t)
-            self.refresh()
+    def _clip_row(self, c: dict, first: bool) -> QWidget:
+        w, h = _row((8, 10, 8, 10))
+        h.setAlignment(Qt.AlignTop)
+        origin = c.get("origin")
+        is_pc = bool(self.app.pc_name(origin))
+        tile = art.tile_pixmap("pc", color=art.TILE_COLORS[7], icon="laptop") if is_pc else \
+            art.tile_pixmap("phone", color=theme.ACCENT, icon="phone")
+        h.addWidget(_pix(tile, 28), 0, Qt.AlignTop)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        text = c.get("text") or ""
+        if first:
+            lines = text.splitlines()
+            t = label("\n".join(lines[:3]) + ("…" if len(lines) > 3 else ""), "", True)
+            t.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        else:
+            t = ElideLabel(mode=Qt.ElideRight)
+            t.setText(text.replace("\n", " "))
+        col.addWidget(t)
+        who = self.app.pc_name(origin) or tr("clip.from_phone")
+        col.addWidget(label(who, "caption"))
+        h.addLayout(col, 1)
+        h.addWidget(_num(_hm(c.get("time")), 44), 0, Qt.AlignTop)
+        same = QGuiApplication.clipboard().text() == text
+        b = button("", "icon", lambda _c=False, x=text: (self.app.set_clipboard(x), self.refresh()), icon="copy", icon_px=14)
+        b.setEnabled(not same)
+        b.setToolTip(tr("clip.same") if same else tr("clip.copy"))
+        h.addWidget(b, 0, Qt.AlignTop)
+        return w
 
     def _fill_clip(self):
         st = self.app.state
@@ -544,57 +1084,55 @@ class MainWindow(QMainWindow):
         p = self.pages["clip"]
         if self.app.paired():
             n = sum(1 for x in st.peers if x.get("online")) or 1
-            p.sub.setText(tr("page.clip_on", n=n) if share else tr("page.clip_off"))
+            p.sub.setText(tr("page.clip_with", n=n) if share else tr("page.clip_off"))
         else:
             p.sub.setText("")
         self.clip_group.setChecked(share)
         self.clip_group.setEnabled(on)
         self.clip_here.setChecked(bool(self.cfg.get("clip_share_this_pc", True)))
         self.clip_here.setEnabled(on and share)
-        c = st.clip
-        text = c.get("text") or ""
-        has = bool(text)
-        for w in (self.clip_meta, self.clip_text, self.clip_copy_row):
-            w.setVisible(has)
-        self.clip_empty.setVisible(not has)
-        self.clip_empty.show_state("clipboard", tr("empty.clip_title"), tr("empty.clip_text"))
-        if has:
-            origin = c.get("origin")
-            who = self.app.pc_name(origin) or (tr("clip.from_phone") if origin else "")
-            self.clip_meta.setText(tr("clip.from", who=who, time=human_time(c.get("time"))).rstrip(" ·") if who else "")
-            if self.clip_text.toPlainText() != text:
-                self.clip_text.setPlainText(text)
-            doc_h = int(self.clip_text.document().size().height() * self.clip_text.fontMetrics().lineSpacing()) + 20
-            self.clip_text.setFixedHeight(max(64, min(200, doc_h)))
-            same = QGuiApplication.clipboard().text() == text
-            self.clip_copy.setEnabled(not same)
-            self.clip_copy.setToolTip(tr("clip.same") if same else "")
+        recent = list(st.clip_recent) or ([st.clip] if st.clip.get("text") else [])
+        self.clip_rows.set_rows([self._clip_row(c, i == 0) for i, c in enumerate(recent)])
+        self.clip_rows.fit_height()
+        self.clip_rows.setVisible(bool(recent))
+        self.clip_empty.show_state("", tr("empty.clip_title"), tr("empty.clip_text"), scene="clip")
+        self.clip_empty.setVisible(not recent)
 
     # ------------------------------------------------------------ 연결
     def _link_page(self) -> QWidget:
         p = Page("nav.link")
-        # 연결 전: 번호 붙은 3단계
+        self.link_page = p
+        # ---- 연결 전: 3단계 | 코드 패널
         self.pair_box = QWidget()
-        pv = QVBoxLayout(self.pair_box)
-        pv.setContentsMargins(0, 0, 0, 0)
-        pv.setSpacing(0)
+        self.pair_lay = QBoxLayout(QBoxLayout.LeftToRight, self.pair_box)
+        self.pair_lay.setContentsMargins(0, 0, 0, 0)
+        self.pair_lay.setSpacing(24)
+        steps = QWidget()
+        sv = QVBoxLayout(steps)
+        sv.setContentsMargins(0, 0, 0, 0)
+        sv.setSpacing(0)
 
         def step(num: int, title_key: str) -> QVBoxLayout:
             row = QHBoxLayout()
-            row.setSpacing(0)
-            n = label(str(num), "stepnum")
-            n.setFixedWidth(28)
-            row.addWidget(n, 0, Qt.AlignTop)
+            row.setSpacing(12)
+            row.addWidget(Art(22, 22, lambda pp, r, n=num: art.draw_step_badge(pp, r, n)), 0, Qt.AlignTop)
             col = QVBoxLayout()
             col.setSpacing(4)
             col.addWidget(label(tr(title_key), "h3"))
             row.addLayout(col, 1)
-            pv.addLayout(row)
+            sv.addLayout(row)
             return col
+
+        def divider():
+            sv.addSpacing(16)
+            ln = QFrame()
+            ln.setObjectName("line")
+            sv.addWidget(ln)
+            sv.addSpacing(16)
 
         c1 = step(1, "link.step_install")
         c1.addWidget(label(tr("link.step_install_text"), "body2", True))
-        c1.addSpacing(4)
+        c1.addSpacing(6)
         self.url_label = label("", "url")
         self.url_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.url_copy = button(tr("link.copy"), "flat", self._copy_url, icon="copy", icon_px=14)
@@ -605,47 +1143,74 @@ class MainWindow(QMainWindow):
         self.more_ips.hide()
         c1.addLayout(_hbox(self.more_ips_btn, None))
         c1.addWidget(self.more_ips)
-        for _ in range(1):
-            pv.addSpacing(16)
-            ln = QFrame()
-            ln.setObjectName("line")
-            pv.addWidget(ln)
-            pv.addSpacing(16)
+        divider()
         c2 = step(2, "link.step_wifi")
         self.wifi_text = label("", "body2", True)
         c2.addWidget(self.wifi_text)
-        pv.addSpacing(16)
-        ln = QFrame()
-        ln.setObjectName("line")
-        pv.addWidget(ln)
-        pv.addSpacing(16)
+        divider()
         c3 = step(3, "link.step_code")
         self.code_text = label("", "body2", True)
         c3.addWidget(self.code_text)
-        c3.addSpacing(8)
+        sv.addStretch(1)
+        self.pair_lay.addWidget(steps, 1)
+        panel = QFrame()
+        panel.setObjectName("codepanel")
+        panel.setFixedWidth(268)
+        pv = QVBoxLayout(panel)
+        pv.setContentsMargins(20, 20, 20, 16)
+        pv.setSpacing(0)
+        pv.addWidget(Art(144, 96, lambda pp, r: art.scene(pp, r, "pair")), 0, Qt.AlignHCenter)
+        pv.addSpacing(16)
+        pv.addWidget(label(tr("link.code_title"), "overline"))
+        pv.addSpacing(4)
         self.code_label = label("", "code")
-        c3.addWidget(self.code_label)
-        self.code_left = label("", "caption")
-        c3.addWidget(self.code_left)
+        self.code_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        pv.addWidget(self.code_label)
+        pv.addSpacing(8)
+        self.timer_line = TimerLine()
+        pv.addWidget(self.timer_line)
+        pv.addSpacing(6)
+        self.code_left = label("", "num")
+        self.code_left.setAlignment(Qt.AlignLeft)
+        pv.addLayout(_hbox(self.code_left, None, button(tr("link.new_code"), "rowlink", self._new_code)))
+        pv.addSpacing(12)
+        ln = QFrame()
+        ln.setObjectName("line")
+        pv.addWidget(ln)
+        pv.addSpacing(10)
+        self.this_pc = label("", "caption")
+        pv.addWidget(self.this_pc)
+        self.pair_lay.addWidget(panel, 0, Qt.AlignTop)
         p.v.addWidget(self.pair_box)
 
-        # 연결 후: 폰 행 → 함께 쓰는 PC → 모든 PC 공통 설정
+        # ---- 연결 후: 폰 머리 → 나무 → 공통 설정
         self.group_box = QWidget()
         gv = QVBoxLayout(self.group_box)
         gv.setContentsMargins(0, 0, 0, 0)
         gv.setSpacing(0)
-        self.phone_rows = RowList()
-        gv.addWidget(self.phone_rows)
-        gv.addSpacing(24)
-        add = button(tr("link.add_pc"), "flat", self._toggle_add_pc, icon="plus", icon_px=14)
-        gv.addLayout(_hbox(label(tr("link.group"), "h2"), None, add))
-        gv.addSpacing(4)
-        gv.addWidget(label(tr("link.group_hint"), "caption", True))
+        head = QHBoxLayout()
+        head.setSpacing(16)
+        self._head_state = ("on", False)
+        self.head_art = Art(40, 68, lambda pp, r: art.draw_phone(pp, r, *self._head_state))
+        head.addWidget(self.head_art, 0, Qt.AlignTop)
+        hv = QVBoxLayout()
+        hv.setSpacing(3)
+        self.head_name = label("", "display")
+        self.head_meta = label("", "caption")
+        self.head_dot = Dot(True)
+        self.head_state_lb = label("", "caption")
+        hv.addWidget(self.head_name)
+        hv.addWidget(self.head_meta)
+        hv.addLayout(_hbox(self.head_dot, self.head_state_lb, None, spacing=6))
+        hv.addStretch(1)
+        head.addLayout(hv, 1)
+        head.addWidget(button(tr("link.forget"), "danger", self._forget), 0, Qt.AlignTop)
+        gv.addLayout(head)
         gv.addSpacing(8)
-        self.peer_rows = RowList()
-        gv.addWidget(self.peer_rows)
+        self.tree = PeerTree()
+        gv.addWidget(self.tree)
         self.add_pc_help = label(tr("link.add_pc_steps"), "caption", True)
-        self.add_pc_help.setContentsMargins(0, 8, 0, 0)
+        self.add_pc_help.setContentsMargins(PeerTree.GUTTER, 4, 0, 0)
         self.add_pc_help.hide()
         gv.addWidget(self.add_pc_help)
         gv.addSpacing(24)
@@ -665,6 +1230,12 @@ class MainWindow(QMainWindow):
         p.v.addStretch(1)
         return p
 
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if hasattr(self, "pair_lay"):
+            wide = self.width() - 208 - 64 >= 640
+            self.pair_lay.setDirection(QBoxLayout.LeftToRight if wide else QBoxLayout.TopToBottom)
+
     def _copy_url(self):
         QGuiApplication.clipboard().setText(self.url_label.text())
         self.url_copy.setText(tr("link.copied"))
@@ -676,6 +1247,10 @@ class MainWindow(QMainWindow):
     def _toggle_add_pc(self):
         self._add_pc_open = not self._add_pc_open
         self.add_pc_help.setVisible(self._add_pc_open)
+
+    def _new_code(self):
+        self.app.bridge.new_code()
+        self._refresh_code()
 
     def _forget(self):
         if notice(self, "warning", tr("link.forget_ask"),
@@ -694,23 +1269,24 @@ class MainWindow(QMainWindow):
         code = b.current_code()
         self.code_label.setText(f"{code[:3]} {code[3:]}")
         left = b.code_left()
-        self.code_left.setText(tr("link.code_left", m=left // 60, s=f"{left % 60:02d}"))
+        self.code_left.setText(f"{left // 60}:{left % 60:02d}")
+        self.code_left.setToolTip(tr("link.code_left", m=left // 60, s=f"{left % 60:02d}"))
+        self.timer_line.set_frac(left / 300)
 
     def _peer_row(self, peer: dict, widths: tuple[int, int, int]) -> QWidget:
         st = self.app.state
-        w, h = _row_widget((16, 0, 8, 0))
+        w, h = _row((0, 0, 8, 0))
         w.setFixedHeight(theme.ROW_MIN)
-        ic = QLabel()
-        ic.setPixmap(icons.pixmap("laptop", theme.INK2, 16))
-        h.addWidget(ic)
+        h.addWidget(_pix(icons.pixmap("laptop", theme.INK2, 16), 16))
         me = peer.get("id") == st.my_id
-        name = ElideLabel()
+        name = ElideLabel(kind="h3", mode=Qt.ElideRight)
         name.setText(peer.get("name") or "PC")
         h.addWidget(name, 1)
         if me:
             h.addWidget(label(tr("link.this_pc"), "caption"))
         on = bool(peer.get("online"))
         use = label(tr("link.in_use") if on and peer.get("id") == st.active_pc else "", "body2")
+        use.setToolTip(tr("link.in_use_tip"))
         use.setFixedWidth(widths[0])
         h.addWidget(use)
         stw = QWidget()
@@ -724,6 +1300,13 @@ class MainWindow(QMainWindow):
             b.setProperty("tone", "danger")
             act.setLayout(_hbox(None, b))
         h.addWidget(act)
+        return w
+
+    def _add_row(self) -> QWidget:
+        w, h = _row((0, 0, 8, 0))
+        w.setFixedHeight(40)
+        h.addWidget(button(tr("link.add_pc"), "flat", self._toggle_add_pc, icon="plus", icon_px=14))
+        h.addStretch(1)
         return w
 
     def _fill_link(self, phone: str):
@@ -747,35 +1330,31 @@ class MainWindow(QMainWindow):
             self.more_ips_btn.setVisible(bool(rest))
             self.more_ips.setText("\n".join(f"http://{ip}:{PORT}/app.apk" + (f"  ({tr('link.ip_vpn')})" if vpn else "")
                                             for ip, vpn in rest))
-            import socket
             self.wifi_text.setText(tr("link.step_wifi_text", ip=primary_ip() or "-"))
-            self.code_text.setText(tr("link.step_code_text", pc=socket.gethostname()))
+            host = socket.gethostname()
+            self.code_text.setText(tr("link.step_code_text2", pc=host))
+            self.this_pc.setText(tr("link.this_pc_name", pc=host))
             self._refresh_code()
             return
-        n_pc = len(st.peers) or 1
-        p.sub.setText(tr("page.link_sub", phone=phone, n=n_pc))
-        # 폰 행
-        w, h = _row_widget((16, 0, 8, 0))
-        w.setFixedHeight(56)
-        ic = QLabel()
-        ic.setPixmap(icons.pixmap("phone", theme.INK2, 16))
-        h.addWidget(ic)
-        col = QVBoxLayout()
-        col.setSpacing(2)
-        col.addStretch(1)
-        col.addWidget(label(phone, "h3"))
-        col.addLayout(_hbox(Dot(on), label(tr("status.online") if on else tr("status.offline"), "caption"), None, spacing=6))
-        col.addStretch(1)
-        h.addLayout(col, 1)
-        h.addWidget(button(tr("link.forget"), "danger", self._forget))
-        self.phone_rows.set_rows([w])
-        self.phone_rows.fit_height()
-        # PC 목록
+        p.sub.setText(tr("page.link_pcs", n=len(st.peers) or 1))
+        self._head_state = ("on" if on else "off", False)
+        self.head_art.update()
+        self.head_name.setText(phone)
+        meta = [x for x in (st.phone.get("model"), st.phone.get("app_version") and tr("link.app_ver", v=st.phone["app_version"]))
+                if x]
+        self.head_meta.setText("  ·  ".join(meta))
+        self.head_meta.setVisible(bool(meta))
+        self.head_dot.set(on)
+        self.head_state_lb.setText(tr("status.online") if on else tr("status.offline"))
         widths = (_col_width(self, ["link.in_use"]),
                   _col_width(self, ["status.online", "status.offline"], 22),
                   max(56, _col_width(self, ["link.remove"], 20)))
-        self.peer_rows.set_rows([self._peer_row(x, widths) for x in st.peers])
-        self.peer_rows.fit_height()
+        rows = []
+        for x in st.peers:
+            kind = "off" if not x.get("online") else "active" if x.get("id") == st.active_pc else "on"
+            rows.append((self._peer_row(x, widths), kind))
+        rows.append((self._add_row(), "add"))
+        self.tree.set_rows(rows)
         self.opt_toast.setChecked(bool(st.settings.get("toast", True)))
         self.opt_dismiss.setChecked(bool(st.settings.get("dismiss_on_phone", False)))
         for wdg in (self.opt_toast, self.opt_dismiss):
@@ -786,18 +1365,33 @@ class MainWindow(QMainWindow):
     def refresh(self):
         dev = self.app.phone()
         paired, on = bool(dev), self.app.connected()
-        phone = (self.app.state.phone.get("name") or (dev or {}).get("name") or "Android") if dev else ""
+        st = self.app.state
+        phone = (st.phone.get("name") or (dev or {}).get("name") or "Android") if dev else ""
         self.setWindowTitle(tr("app.window_title_phone", phone=phone) if paired else tr("app.window_title"))
-        self.phone_name.setText(phone if paired else tr("status.no_phone"))
-        self.phone_dot.set(on)
-        self.phone_state.setText(tr("status.online") if on else tr("status.offline") if paired else tr("status.pair_hint"))
         for key in ("sms", "files", "clip"):
             self.pages[key].set_offline(paired, on, phone)
-        self._fill_notifs(phone)
-        self._fill_sms(phone)
+        has_new = self._fill_notifs()
+        self._fill_sms()
         self._fill_files()
         self._fill_clip()
         self._fill_link(phone)
+        # 폰 카드
+        self._card_state = ("none" if not paired else "on" if on else "off", bool(has_new and paired))
+        self.card_art.update()
+        if paired:
+            self.card_name.setText(phone)
+            self.card_dot.set(on)
+            self.card_dot.show()
+            self.card_state.setText(tr("status.online") if on else tr("status.offline"))
+            n = len(st.peers) or 1
+            use_here = st.active_pc == st.my_id
+            self.card_pcs.setText(tr("card.pcs_here", n=n) if use_here else tr("card.pcs", n=n))
+            self.card_pcs.show()
+        else:
+            self.card_name.setText(tr("card.connect"))
+            self.card_dot.hide()
+            self.card_state.setText(tr("card.connect_hint"))
+            self.card_pcs.hide()
 
     def closeEvent(self, e):
         # 닫아도 알림 영역에 남아 계속 연결한다
@@ -810,4 +1404,3 @@ class MainWindow(QMainWindow):
         self.setWindowState(self.windowState() & ~Qt.WindowMinimized | Qt.WindowActive)
         self.raise_()
         self.activateWindow()
-

@@ -47,15 +47,19 @@ if not empty:
     me = app.state.my_id
     app.state.apply("snapshot", {
         "notifs": [
-            {"key": "1", "app": "카카오톡", "title": "김지수", "text": "내일 회의 자료 보내 주실 수 있어요?", "time": now - 60_000},
+            {"key": "1", "app": "카카오톡", "pkg": "com.kakao.talk", "title": "김지수", "text": "내일 회의 자료 보내 주실 수 있어요?", "time": now - 60_000},
             {"key": "2", "app": "메시지", "title": "010-2345-6789", "text": "[택배] 오늘 18시 사이 도착 예정입니다.",
              "time": now - 600_000, "sms_from": "010-2345-6789"},
-            {"key": "3", "app": "캘린더", "title": "주간 회의", "text": "오후 2:00 · 3층 회의실", "time": now - 3_600_000},
+            {"key": "3", "app": "캘린더", "pkg": "com.calendar", "title": "주간 회의", "text": "오후 2:00 · 3층 회의실", "time": now - 3_600_000},
+            {"key": "4", "app": "메시지", "title": "엄마", "text": "저녁 먹고 와?", "time": now - 90_000_000,
+             "sms_from": "010-5555-1234"},
+            {"key": "5", "app": "은행", "pkg": "com.bank", "title": "입금 알림", "text": "급여 입금 · 잔액 확인하기", "time": now - 95_000_000},
         ],
         "clip": {"id": "pc-x-1", "text": "서울시 중구 세종대로 110", "origin": "pc-x"},
         "sms_log": [
             {"id": "s1", "to": "010-2345-6789", "body": "네, 문 앞에 두세요.", "time": now - 500_000, "state": "sent", "by": "pc-x"},
             {"id": "s2", "to": "010-9876-5432", "body": "10분 늦어요.", "time": now - 30_000, "state": "queued", "by": me},
+            {"id": "s3", "to": "010-5555-1234", "body": "응, 7시쯤 도착해요.", "time": now - 89_000_000, "state": "sent", "by": me},
         ],
         "file_log": [
             {"id": "f1", "name": "IMG_20261213_101500.jpg", "size": 3_200_000, "dir": "to_pc", "pc": me, "time": now - 200_000},
@@ -65,7 +69,12 @@ if not empty:
         "peers": [{"id": me, "name": "NINEROW-MAIN", "online": True}, {"id": "pc-x", "name": "노트북 (거실)", "online": True}],
         "active_pc": me,
     })
-    app.state.phone = {"name": "Galaxy S25"}
+    app.state.phone = {"name": "Galaxy S25", "model": "SM-S931N", "app_version": "0.1.0"}
+    from collections import deque
+    app.state.clip_recent = deque([
+        {"text": "서울시 중구 세종대로 110", "origin": "pc-x", "time": now - 120_000},
+        {"text": "https://github.com/wind2sp/deskhook", "origin": "", "time": now - 1_800_000},
+        {"text": "회의실 와이파이: NINEROW-5G", "origin": me, "time": now - 7_200_000}], maxlen=5)
 w = app.main_window()
 w.move(-4000, 60)
 w.show()

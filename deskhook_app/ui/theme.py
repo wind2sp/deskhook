@@ -36,6 +36,9 @@ PROGRESS_TRACK = "#ECEAE3"
 PRIMARY_DISABLED = "#E9E6DD"
 SCROLL = "#D6D3CA"
 DARK_TILE = "#202221"
+NEW = "#E8B24C"           # 아이콘 호박색 — "새 것" 점에만
+NEW_EDGE = "#C9922F"
+TREE = "#CFCCC2"
 
 FONT_FAMILIES = ("Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "Yu Gothic UI", "Microsoft YaHei UI")
 FONT = ", ".join(f'"{f}"' for f in FONT_FAMILIES) + ", sans-serif"
@@ -59,7 +62,13 @@ def _qss() -> str:
 * {{ font-family: {FONT}; font-size: 13px; color: {INK}; }}
 QMainWindow, QDialog, #page {{ background: {PAPER}; }}
 QLabel {{ background: transparent; }}
-QLabel#title    {{ font-size: 20px; font-weight: 600; }}
+QLabel#title    {{ font-size: 17px; font-weight: 600; }}
+QLabel#display  {{ font-size: 22px; font-weight: 600; }}
+QLabel#overline {{ color: {MUTED}; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; }}
+QLabel#num      {{ color: {MUTED}; font-size: 12px; font-family: {MONO}; }}
+QLabel#brand    {{ color: {INK2}; font-size: 13px; font-weight: 600; }}
+QLabel#mono     {{ font-family: {MONO}; font-size: 12px; color: {INK}; }}
+QLabel#faintcap {{ color: {FAINT}; font-size: 12px; }}
 QLabel#dlgtitle {{ font-size: 17px; font-weight: 600; }}
 QLabel#h2       {{ font-size: 15px; font-weight: 600; }}
 QLabel#h3       {{ font-size: 13px; font-weight: 600; }}
@@ -183,7 +192,7 @@ QPushButton#nav {{ background: transparent; border: 1px solid transparent; borde
 QPushButton#nav:hover   {{ background: {HOVER_FILL}; color: {INK}; }}
 QPushButton#nav:checked {{ background: {SURFACE}; border-color: {LINE}; color: {INK}; font-weight: 600; }}
 QPushButton#nav[kbd="true"] {{ border: 2px solid {ACCENT}; padding: 0 11px; }}
-QLabel#code {{ font-family: {MONO}; font-size: 34px; font-weight: 600; letter-spacing: 6px; color: {INK}; }}
+QLabel#code {{ font-family: {MONO}; font-size: 36px; font-weight: 600; letter-spacing: 3px; color: {INK}; }}
 QLabel#count {{ color: {MUTED}; font-size: 12px; }}
 QLabel#ok    {{ color: {ACCENT}; font-size: 12px; font-weight: 600; }}
 QLabel#off   {{ color: {MUTED}; font-size: 12px; }}
@@ -226,6 +235,22 @@ QPushButton#navflat:hover {{ background: {HOVER_FILL}; color: {INK}; }}
 QPushButton#navflat:pressed, QPushButton#navflat:checked {{ background: {PRESS_FILL}; color: {INK}; }}
 QPushButton#navflat[kbd="true"] {{ border: 2px solid {ACCENT}; padding: 0 11px; }}
 QPushButton#nav:pressed {{ background: {PRESS_FILL}; }}
+QPushButton#phonecard {{ background: transparent; border: 1px solid transparent; border-radius: 6px; text-align: left; padding: 0; min-width: 0; }}
+QPushButton#phonecard:hover {{ background: {HOVER_FILL}; }}
+QPushButton#phonecard:pressed {{ background: {PRESS_FILL}; }}
+QPushButton#phonecard[current="true"] {{ background: {SURFACE}; border-color: {LINE}; }}
+QPushButton#phonecard[kbd="true"] {{ border: 2px solid {ACCENT}; }}
+QFrame#panel {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 6px; }}
+QFrame#codepanel {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 6px; }}
+QFrame#threads {{ background: {PAPER}; border: none; border-right: 1px solid {LINE}; }}
+QFrame#threadhead {{ background: {PAPER}; border: none; border-bottom: 1px solid {LINE}; }}
+QFrame#composer {{ background: {PAPER}; border: none; border-top: 1px solid {LINE}; }}
+QPushButton#thread {{ background: transparent; border: none; border-left: 2px solid transparent; border-radius: 0; text-align: left; padding: 0; min-width: 0; }}
+QPushButton#thread:hover {{ background: {ROW_HOVER}; }}
+QPushButton#thread:checked {{ background: {SURFACE}; border-left: 2px solid {ACCENT}; }}
+QLabel#bubble_in  {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 10px; padding: 8px 12px; color: {INK}; }}
+QLabel#bubble_out {{ background: {ACCENT_SOFT}; border: 1px solid {ACCENT_SOFT}; border-radius: 10px; padding: 8px 12px; color: {INK}; }}
+QFrame#folderline {{ background: transparent; border: none; border-top: 1px solid {LINE}; }}
 QLabel#navcount {{ color: {MUTED}; font-size: 12px; background: transparent; }}
 QPlainTextEdit#compose {{ padding: 6px 8px; }}
 QPlainTextEdit#compose:focus {{ border: 2px solid {ACCENT}; }}
