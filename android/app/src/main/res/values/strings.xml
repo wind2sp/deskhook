@@ -101,4 +101,5 @@
     <string name="update_downloading">%1$s에서 새 버전을 받는 중…</string>
     <string name="update_failed">업데이트를 받지 못했어요. PC가 연결돼 있는지 확인해 주세요</string>
     <string name="update_allow_install">Deskhook에 \'이 출처의 앱 설치\'를 허용한 뒤 다시 눌러 주세요</string>
+    <string name="perm_blocked">여기서 허용할 수 없어요. 앱 정보에서 \'권한\'으로 허용해 주세요. 막혀 있으면 오른쪽 위 ⋮ → \'제한된 설정 허용\'을 먼저 누르세요.</string>
 </resources>

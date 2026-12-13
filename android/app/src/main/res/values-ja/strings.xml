@@ -98,4 +98,5 @@
     <string name="update_downloading">%1$s から新しいバージョンを受信中…</string>
     <string name="update_failed">アップデートを受け取れませんでした。PCが接続されているか確認してください</string>
     <string name="update_allow_install">Deskhook に「この提供元のアプリを許可」してから、もう一度タップしてください</string>
+    <string name="perm_blocked">ここでは許可できません。アプリ情報の「権限」で許可してください。ブロックされている場合は、右上の ⋮ →「制限付き設定を許可」を先に押してください。</string>
 </resources>

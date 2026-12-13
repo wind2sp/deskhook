@@ -303,6 +303,15 @@ class MainActivity : Activity() {
         if (requestCode == 2) BridgeService.refresh(this)
         if (requestCode == 3 || requestCode == 4) Inbox.permissionChanged(this)
         render()
+        // 두 번 거절했거나 '제한된 설정'에 막히면 안드로이드가 창 없이 바로 거절한다 → 앱 정보 화면으로 안내
+        val blocked = permissions.indices.any { i ->
+            grantResults.getOrNull(i) == PackageManager.PERMISSION_DENIED && !shouldShowRequestPermissionRationale(permissions[i])
+        }
+        if (blocked) {
+            toast(getString(R.string.perm_blocked))
+            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+                Intent(Settings.ACTION_SETTINGS))
+        }
     }
 
     // ================================================================ 동작

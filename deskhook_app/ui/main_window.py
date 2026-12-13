@@ -124,6 +124,16 @@ def _pix(pm: QPixmap, w: int, h: int | None = None) -> QLabel:
 
 
 _norm = norm_num
+_NOT_SENDER = {"web발신", "국외발신", "국제발신", "해외발신", "광고", "(광고)", "알림", "안내", "공지", "인증", "인증번호", "무료수신거부"}
+
+
+def _sender_label(body: str) -> str:
+    """'[Web발신]\n[SKT] ...'에서 보낸 곳(SKT). 연락처에 없는 번호의 이름 대신 쓴다."""
+    for x in re.findall(r"[\[【]([^\]】\n]{1,16})[\]】]", (body or "")[:80]):
+        x = x.strip()
+        if x and x.replace(" ", "").lower() not in _NOT_SENDER and not x.isdigit():
+            return x
+    return ""
 
 
 def _col_width(widget: QWidget, keys: list[str], extra: int = 8) -> int:
@@ -726,6 +736,11 @@ class MainWindow(QMainWindow):
             thread(e.get("to", ""))["msgs"].append({"dir": "out", "body": e.get("body", ""), "time": e.get("time") or 0,
                                                      "state": e.get("state", ""), "by": e.get("by"), "entry": e})
         for t in th.values():
+            if not t["name"]:                          # 연락처에 없는 번호(회사·안내 문자): 본문의 [보낸 곳]
+                for m in reversed(sorted(t["msgs"], key=lambda m: m["time"])):
+                    if m["dir"] == "in" and (lb := _sender_label(m["body"])):
+                        t["name"], t["guess"] = lb, True
+                        break
             t["msgs"].sort(key=lambda m: m["time"])
             t["last"] = t["msgs"][-1]["time"] if t["msgs"] else 0
         return dict(sorted(th.items(), key=lambda kv: kv[1]["last"], reverse=True))
@@ -797,7 +812,7 @@ class MainWindow(QMainWindow):
         h.setContentsMargins(12, 0, 10, 0)
         h.setSpacing(10)
         name = t["name"] or t["num"]
-        tile = art.tile_pixmap(k, name, 28, icon=None if t["name"] else "phone")
+        tile = art.tile_pixmap(k, name, 28, icon=None if t["name"] and not t.get("guess") else "phone")
         h.addWidget(_pix(tile, 28))
         col = QVBoxLayout()
         col.setSpacing(1)
