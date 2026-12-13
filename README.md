@@ -33,6 +33,7 @@ python -m pip install -r requirements.txt
 python deskhook_main.py --selftest
 python tests/test_multi_pc.py
 python build.py                      # dist/Deskhook/Deskhook.exe, dist/Deskhook-win64.zip
+python packaging/installer/make_installer.py   # dist/Deskhook-win64-setup.exe (NSIS 3)
 ```
 
 폰 앱은 `android/`에서 `gradlew assembleDebug`(JDK 17, Android SDK 36).
@@ -40,7 +41,8 @@ python build.py                      # dist/Deskhook/Deskhook.exe, dist/Deskhook
 ## 알아 둘 것
 
 - 이 버전은 공유기 안 통신을 암호화하지 않습니다. 집이나 사무실처럼 믿을 수 있는 Wi-Fi에서 쓰세요. ([PRIVACY.md](PRIVACY.md))
-- 문자 보내기는 직접 설치한 폰 앱(APK)에서 문자 권한을 허용해야 합니다.
+- 문자 보내기는 직접 설치한 폰 앱(APK)에서 문자 권한을 허용해야 합니다. 안드로이드가 'SMS에 대한 앱의 액세스가 거부됨'으로 막으면
+  폰 설정 → 애플리케이션 → Deskhook → 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 허용하세요(삼성 '자동 차단'이 켜져 있으면 잠깐 끄기).
 - 처음 실행하면 Windows 방화벽이 네트워크 접근을 물을 수 있습니다. '개인 네트워크'를 허용하세요.
 
 ## 라이선스

@@ -29,6 +29,8 @@ def find_makensis() -> str:
     exe = shutil.which("makensis")
     if exe:
         return exe
+    if Path(r"E:\tools\nsis\makensis.exe").is_file():          # 이 PC의 개발 도구 자리
+        return r"E:\tools\nsis\makensis.exe"
     for base in (os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), os.environ.get("ProgramFiles", r"C:\Program Files")):
         p = Path(base) / "NSIS" / "makensis.exe"
         if p.is_file():

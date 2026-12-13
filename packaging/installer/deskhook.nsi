@@ -14,11 +14,11 @@
 ;   제거      한 화면(제거할까요?) -> 진행 -> 마침, 같은 모양
 ;
 ; - 사용자 설치(관리자 권한 없음): %LOCALAPPDATA%\Programs\Deskhook. 시작 메뉴 바로가기, 바탕화면 바로가기는 옵션에서 고름.
-; - 설치 끝에 `Deskhook.exe --register-shell`로 탐색기 오른쪽 클릭 메뉴(풀기·압축하기)와 '연결 프로그램'을 HKCU에 등록하고,
-;   제거할 때 `--unregister-shell`로 지운다. 설정(%APPDATA%\Deskhook)은 제거 화면에서 고를 때만 지운다. 사용자 파일은 건드리지 않는다.
+; - 제거할 때 Windows 시작 프로그램(HKCU Run의 Deskhook)과 방화벽과 무관한 앱 흔적만 지운다.
+;   설정(%APPDATA%\Deskhook)은 제거 화면에서 고를 때만 지운다. 사용자 파일·받은 파일은 건드리지 않는다.
 ; - 자동 업데이트(deskhook_app/updater.py): 앱이 새 setup.exe를 받아 SHA-256을 확인한 뒤
 ;     Deskhook-win64-setup.exe /S /WAITPID=<앱 pid> /RELAUNCH
-;   로 실행하고 끝난다. 설치 프로그램은 그 pid가 끝나기를 기다렸다가(최대 60초) 덮어쓰고, 끝나면 폰브릿지를 다시 켠다.
+;   로 실행하고 끝난다. 설치 프로그램은 그 pid가 끝나기를 기다렸다가(최대 60초) 덮어쓰고, 끝나면 Deskhook을 다시 켠다.
 ;
 ;
 ; 모든 것을 보통 Win32 컨트롤(nsDialogs + user32/gdi32 몇 개)로 그린다: 비트맵·추가 플러그인 없음. 좌표는 96 DPI 기준
@@ -113,11 +113,11 @@ LoadLanguageFile "${NSISDIR}\Contrib\Language files\SimpChinese.nlf"
 !endif
 
 ; ---------------------------------------------------------------------------------------------------------------
-; 모양. 폰브릿지 색(assets/make_icon.py, 앱 화면): 폰브릿지 녹색 #2F6B4F 하나, 숯색 #1F2421, 종이색 #FAF8F2.
-; 위 띠는 숯색, 본문은 종이색, 강한 색은 주 버튼·진행 막대·링크의 녹색 하나. 띠 아래 가는 선도 녹색. SetCtlColors는 숫자를 그대로 써야 해서 쓰는 곳에 적는다:
+; 모양. Deskhook 색(deskhook_app/ui/theme.py): Deskhook 파랑 #2A5B8C 하나, 숯색 #1F2421, 종이색 #FAF8F2.
+; 위 띠는 숯색, 본문은 종이색, 강한 색은 주 버튼·진행 막대·링크의 파랑 하나. 띠 아래 가는 선도 파랑. SetCtlColors는 숫자를 그대로 써야 해서 쓰는 곳에 적는다:
 ;   띠 0x1F2421, 띠 글자 0xF2F0EA, 띠 흐린 글자 0xB9BDB5, 본문 0xFAF8F2, 글자 0x1F2421, 글자2 0x4A4F4B,
-;   글자3 0x6C716D, 주 버튼 0x2F6B4F (위에 올리면 0x3A7D5E), 조용한 버튼 0xEFEDE6 (0xE4E1D8),
-;   위험 0xC23B4A (0xA8303E), 링크 0x2F6B4F (0x22503A), 구분선 0xE2E0D8, 가는 선 0x2F6B4F / 0x3A7D5E / 0x2F6B4F.
+;   글자3 0x6C716D, 주 버튼 0x2A5B8C (위에 올리면 0x346BA0), 조용한 버튼 0xEFEDE6 (0xE4E1D8),
+;   위험 0xC23B4A (0xA8303E), 링크 0x2A5B8C (0x224B74), 구분선 0xE2E0D8, 가는 선 0x2A5B8C / 0x346BA0 / 0x2A5B8C.
 ; ---------------------------------------------------------------------------------------------------------------
 !define HP_W 560          ; 창 안쪽 너비
 !define HP_HERO 132       ; 위 띠 높이
@@ -186,7 +186,7 @@ Var HpDataCheck
 ; 문구 (HpStrings)
 Var L_Caption
 Var L_Tag
-Var L_Brand          ; 큰 글자·설치된 앱 이름: 한국어만 '폰브릿지 Deskhook'
+Var L_Brand          ; 큰 글자·설치된 앱 이름
 Var L_Head
 Var L_Text
 Var L_Meta
@@ -319,7 +319,7 @@ Var L_UpdWorking
     ${If} $LANGUAGE == 1033
       StrCpy $HpFace "Segoe UI"
       StrCpy $L_Caption "Deskhook Setup"
-      StrCpy $L_Tag "Free archiver with no ads"
+      StrCpy $L_Tag "Phone notifications, messages and files on your PC"
       StrCpy $L_Brand "Deskhook"
       StrCpy $L_Options "Install options"
       StrCpy $L_Lang "Language"
@@ -337,7 +337,7 @@ Var L_UpdWorking
       StrCpy $L_Running "Deskhook is running. Close its windows (or right-click the tray icon › Quit), then click Retry."
       StrCpy $L_UnCaption "Uninstall Deskhook"
       StrCpy $L_UnHead "Uninstall Deskhook?"
-      StrCpy $L_UnText "This removes the app, its shortcuts and the Explorer menu. Your files and archives are not touched."
+      StrCpy $L_UnText "This removes the app and its shortcuts. Files you received are not touched."
       StrCpy $L_UnData "Also delete Deskhook settings"
       StrCpy $L_UnGo "Uninstall"
       StrCpy $L_Cancel "Cancel"
@@ -378,11 +378,11 @@ Var L_UpdWorking
         StrCpy $L_Working "Installing…"
         StrCpy $L_DoneHead "Installation complete"
       ${EndIf}
-      StrCpy $L_DoneText "Right-click an archive in Explorer, or open Deskhook from the Start menu."
+      StrCpy $L_DoneText "Install the Deskhook app on your phone and connect it from the Link screen."
     ${ElseIf} $LANGUAGE == 2052
       StrCpy $HpFace "Microsoft YaHei UI"
       StrCpy $L_Caption "Deskhook 安装"
-      StrCpy $L_Tag "无广告的免费压缩软件"
+      StrCpy $L_Tag "在电脑上查看手机通知、短信和文件"
       StrCpy $L_Brand "Deskhook"
       StrCpy $L_Options "安装选项"
       StrCpy $L_Lang "语言"
@@ -400,7 +400,7 @@ Var L_UpdWorking
       StrCpy $L_Running "Deskhook 正在运行。请关闭其窗口（或右键单击托盘图标并选择退出），然后点击“重试”。"
       StrCpy $L_UnCaption "卸载 Deskhook"
       StrCpy $L_UnHead "要卸载 Deskhook 吗？"
-      StrCpy $L_UnText "将删除程序、快捷方式和资源管理器菜单，不会动您的文件和压缩包。"
+      StrCpy $L_UnText "将删除程序和快捷方式，不会动已接收的文件。"
       StrCpy $L_UnData "同时删除 Deskhook 设置"
       StrCpy $L_UnGo "卸载"
       StrCpy $L_Cancel "取消"
@@ -441,11 +441,11 @@ Var L_UpdWorking
         StrCpy $L_Working "正在安装…"
         StrCpy $L_DoneHead "安装完成"
       ${EndIf}
-      StrCpy $L_DoneText "在资源管理器中右键单击压缩包，或从“开始”菜单打开 Deskhook。"
+      StrCpy $L_DoneText "在手机上安装 Deskhook 应用，并在“连接”页面连接。"
     ${ElseIf} $LANGUAGE == 1041
       StrCpy $HpFace "Yu Gothic UI"
       StrCpy $L_Caption "Deskhook セットアップ"
-      StrCpy $L_Tag "広告なしの無料圧縮ソフト"
+      StrCpy $L_Tag "スマホの通知・メッセージ・ファイルをPCで"
       StrCpy $L_Brand "Deskhook"
       StrCpy $L_Options "インストールオプション"
       StrCpy $L_Lang "言語"
@@ -463,7 +463,7 @@ Var L_UpdWorking
       StrCpy $L_Running "Deskhook が実行中です。ウィンドウを閉じる（またはトレイアイコンを右クリックして終了する）と［再試行］を押してください。"
       StrCpy $L_UnCaption "Deskhook のアンインストール"
       StrCpy $L_UnHead "Deskhook をアンインストールしますか？"
-      StrCpy $L_UnText "アプリ、ショートカット、エクスプローラーのメニューを削除します。ファイルや圧縮ファイルには触れません。"
+      StrCpy $L_UnText "アプリとショートカットを削除します。受け取ったファイルには触れません。"
       StrCpy $L_UnData "Deskhook の設定も削除する"
       StrCpy $L_UnGo "アンインストール"
       StrCpy $L_Cancel "キャンセル"
@@ -504,36 +504,36 @@ Var L_UpdWorking
         StrCpy $L_Working "インストールしています…"
         StrCpy $L_DoneHead "インストールが完了しました"
       ${EndIf}
-      StrCpy $L_DoneText "エクスプローラーで圧縮ファイルを右クリックするか、スタートメニューから Deskhook を開けます。"
+      StrCpy $L_DoneText "スマホに Deskhook アプリを入れ、「接続」画面からつなぎます。"
     ${Else}
       StrCpy $HpFace "Malgun Gothic"
-      StrCpy $L_Caption "폰브릿지 Deskhook 설치"
-      StrCpy $L_Tag "광고 없는 무료 압축 프로그램"
-      StrCpy $L_Brand "폰브릿지 Deskhook"
+      StrCpy $L_Caption "Deskhook 설치"
+      StrCpy $L_Tag "폰 알림·문자·파일을 PC에서"
+      StrCpy $L_Brand "Deskhook"
       StrCpy $L_Options "설치 옵션"
       StrCpy $L_Lang "언어"
       StrCpy $L_Dir "설치 위치"
       StrCpy $L_Change "변경…"
       StrCpy $L_DirLocked "지금 설치된 위치에서 업데이트해요."
       StrCpy $L_Desktop "바탕화면에 바로가기 만들기"
-      StrCpy $L_PickDir "폰브릿지를 설치할 폴더를 골라 주세요"
-      StrCpy $L_BadDir "폴더의 전체 경로를 적어 주세요. 예: D:\Apps\폰브릿지"
+      StrCpy $L_PickDir "Deskhook을 설치할 폴더를 골라 주세요"
+      StrCpy $L_BadDir "폴더의 전체 경로를 적어 주세요. 예: D:\Apps\Deskhook"
       StrCpy $L_Copying "파일을 복사하는 중"
       StrCpy $L_Registering "바로가기를 만드는 중"
-      StrCpy $L_Launch "폰브릿지 시작"
+      StrCpy $L_Launch "Deskhook 시작"
       StrCpy $L_Close "닫기"
-      StrCpy $L_Failed "폰브릿지를 설치하지 못했어요. 다시 시도해 주세요."
-      StrCpy $L_Running "폰브릿지가 실행 중이에요. 폰브릿지 창을 닫거나 트레이(시계 옆) 아이콘을 오른쪽 클릭해 종료한 뒤 [다시 시도]를 눌러 주세요."
-      StrCpy $L_UnCaption "폰브릿지 Deskhook 제거"
-      StrCpy $L_UnHead "폰브릿지를 제거할까요?"
-      StrCpy $L_UnText "앱과 바로가기, 탐색기 메뉴를 지워요. 내 파일과 압축 파일은 건드리지 않아요."
-      StrCpy $L_UnData "폰브릿지 설정도 지우기"
+      StrCpy $L_Failed "Deskhook을 설치하지 못했어요. 다시 시도해 주세요."
+      StrCpy $L_Running "Deskhook이 실행 중이에요. Deskhook 창을 닫거나 트레이(시계 옆) 아이콘을 오른쪽 클릭해 종료한 뒤 [다시 시도]를 눌러 주세요."
+      StrCpy $L_UnCaption "Deskhook 제거"
+      StrCpy $L_UnHead "Deskhook을 제거할까요?"
+      StrCpy $L_UnText "앱과 바로가기를 지워요. 받은 파일은 건드리지 않아요."
+      StrCpy $L_UnData "Deskhook 설정도 지우기"
       StrCpy $L_UnGo "제거"
       StrCpy $L_Cancel "취소"
       StrCpy $L_UnWorking "제거하는 중…"
-      StrCpy $L_UnDoneHead "폰브릿지를 제거했어요"
+      StrCpy $L_UnDoneHead "Deskhook을 제거했어요"
       StrCpy $L_UnDoneText "내 파일은 그대로 있어요. 그동안 써 주셔서 고마워요."
-      StrCpy $L_UpdWorking "폰브릿지를 업데이트하는 중…"
+      StrCpy $L_UpdWorking "Deskhook을 업데이트하는 중…"
       ${If} $HpKind = 1
         StrCpy $L_Head "업데이트할 준비가 됐어요"
         StrCpy $L_Text "설정은 그대로 남아요."
@@ -567,7 +567,7 @@ Var L_UpdWorking
         StrCpy $L_Working "설치하는 중…"
         StrCpy $L_DoneHead "설치를 마쳤어요"
       ${EndIf}
-      StrCpy $L_DoneText "탐색기에서 압축 파일을 오른쪽 클릭하거나 시작 메뉴에서 폰브릿지를 열 수 있어요."
+      StrCpy $L_DoneText "폰에 Deskhook 앱을 설치하고 '연결' 화면에서 이어 주세요."
     ${EndIf}
   FunctionEnd
 
@@ -728,11 +728,11 @@ Var L_UpdWorking
       IntOp $6 $4 + $5
       IntOp $7 ${HP_W} - $6
       !insertmacro HP_HERO_CTL $0 0x50000000 0 129 $4 3 ""
-      SetCtlColors $0 0x2F6B4F 0x2F6B4F
+      SetCtlColors $0 0x2A5B8C 0x2A5B8C
       !insertmacro HP_HERO_CTL $0 0x50000000 $4 129 $5 3 ""
-      SetCtlColors $0 0x2F6B4F 0x2F6B4F
+      SetCtlColors $0 0x2A5B8C 0x2A5B8C
       !insertmacro HP_HERO_CTL $0 0x50000000 $6 129 $7 3 ""
-      SetCtlColors $0 0x2F6B4F 0x2F6B4F
+      SetCtlColors $0 0x2A5B8C 0x2A5B8C
     ${EndIf}
     SetCtlColors $HpHeroIcon 0xF2F0EA 0x1F2421
     SetCtlColors $HpHeroTitle 0xF2F0EA 0x1F2421
@@ -824,9 +824,9 @@ Var L_UpdWorking
         ${EndIf}
       ${Else}
         ${If} $1 = 1
-          SetCtlColors $0 0xFAF8F2 0x3A7D5E
+          SetCtlColors $0 0xFAF8F2 0x346BA0
         ${Else}
-          SetCtlColors $0 0xFAF8F2 0x2F6B4F
+          SetCtlColors $0 0xFAF8F2 0x2A5B8C
         ${EndIf}
       ${EndIf}
     ${ElseIf} $0 = $HpBtnB
@@ -837,9 +837,9 @@ Var L_UpdWorking
       ${EndIf}
     ${ElseIf} $0 = $HpLinkA
       ${If} $1 = 1
-        SetCtlColors $0 0x22503A 0xFAF8F2
+        SetCtlColors $0 0x224B74 0xFAF8F2
       ${Else}
-        SetCtlColors $0 0x2F6B4F 0xFAF8F2
+        SetCtlColors $0 0x2A5B8C 0xFAF8F2
       ${EndIf}
     ${EndIf}
     System::Call 'user32::InvalidateRect(p r0, p 0, i 1)'
@@ -874,7 +874,7 @@ Var L_UpdWorking
     ${If} $HpBtnAKind = 3
       SetCtlColors $HpBtnA 0xFAF8F2 0xC23B4A
     ${Else}
-      SetCtlColors $HpBtnA 0xFAF8F2 0x2F6B4F
+      SetCtlColors $HpBtnA 0xFAF8F2 0x2A5B8C
     ${EndIf}
     ${NSD_OnClick} $HpBtnA ${un}HpPrimaryClick
     ${NSD_CreateTimer} ${un}HpHoverTick 40
@@ -932,14 +932,14 @@ Var L_UpdWorking
     ${If} $PassiveMode = 1
       SetCtlColors $HpDlg 0xF2F0EA 0x1F2421
       SendMessage $1 0x2001 0 0x003C403A   ; PBM_SETBKCOLOR (0x4C3A47의 BGR)
-      SendMessage $1 0x0409 0 0x009AB87F   ; PBM_SETBARCOLOR 밝은 녹색 (0x7FB89A의 BGR)
+      SendMessage $1 0x0409 0 0x00D0A47A   ; PBM_SETBARCOLOR 밝은 파랑 (0x7AA4D0의 BGR)
       !insertmacro HP_PLACE $1 24 8 372 4
       System::Call 'user32::SetWindowPos(p r2, p 0, i -6000, i -6000, i 0, i 0, i 0x15)'
     ${Else}
       SetCtlColors $HpDlg 0x1F2421 0xFAF8F2
       SetCtlColors $2 0x6C716D 0xFAF8F2
       SendMessage $1 0x2001 0 0x00E6EDEF   ; PBM_SETBKCOLOR (0xEFEDE6의 BGR)
-      SendMessage $1 0x0409 0 0x004F6B2F   ; PBM_SETBARCOLOR 녹색 (0x2F6B4F의 BGR)
+      SendMessage $1 0x0409 0 0x008C5B2A   ; PBM_SETBARCOLOR 파랑 (0x2A5B8C의 BGR)
       !insertmacro HP_PLACE $1 ${HP_PAD} 102 ${HP_TEXTW} 6
       !insertmacro HP_PLACE $2 ${HP_PAD} 64 ${HP_TEXTW} 22
       ; 페이지 제목
@@ -1008,7 +1008,7 @@ Function HpWelcomeCreate
   ; 버튼 줄: 왼쪽에 옵션 펼치기, 오른쪽에 버튼 하나
   !insertmacro HP_CTL $HpLinkA STATIC 0x50000380 0 ${HP_PAD} ${HP_FOOT} 240 ${HP_BTN_H} ""
   SendMessage $HpLinkA ${WM_SETFONT} $HpFontBody 1
-  SetCtlColors $HpLinkA 0x2F6B4F 0xFAF8F2
+  SetCtlColors $HpLinkA 0x2A5B8C 0xFAF8F2
   Call HpOptionsArrow
   ${NSD_OnClick} $HpLinkA HpToggleOptions
   StrCpy $0 ${HP_FOOT}
@@ -1400,8 +1400,6 @@ Section "Install"
   WriteRegDWORD HKCU "${UKEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKCU "${UKEY}" "EstimatedSize" $0
-  ; 탐색기 오른쪽 클릭 메뉴(풀기·압축하기)와 '연결 프로그램' 등록 (HKCU, 관리자 권한 없음)
-  ExecWait '"$INSTDIR\${EXE}" --register-shell'
   ; 고른 언어를 기억 (다음 설치·제거 화면)
   WriteRegStr HKCU "${PKEY}" "Installer Language" $LANGUAGE
   ; GetSize가 상태 줄에 남긴 글을 단계 글로 되돌린다
@@ -1533,41 +1531,6 @@ Function un.EnsureNotRunning
   done:
 FunctionEnd
 
-!macro DeskhookUnregExt EXT
-  DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\${EXT}\shell\Deskhook.Extract"
-  DeleteRegValue HKCU "Software\Classes\${EXT}\OpenWithProgids" "Deskhook.Archive"
-  DeleteRegKey /ifempty HKCU "Software\Classes\${EXT}\OpenWithProgids"
-!macroend
-
-; shell.py의 unregister()와 같은 것 (ARCHIVE_EXTS도 같게 둔다)
-!macro DeskhookUnregister
-  DeleteRegKey HKCU "Software\Classes\*\shell\Deskhook.Compress"
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\Deskhook.Compress"
-  !insertmacro DeskhookUnregExt ".zip"
-  !insertmacro DeskhookUnregExt ".7z"
-  !insertmacro DeskhookUnregExt ".rar"
-  !insertmacro DeskhookUnregExt ".tar"
-  !insertmacro DeskhookUnregExt ".gz"
-  !insertmacro DeskhookUnregExt ".tgz"
-  !insertmacro DeskhookUnregExt ".xz"
-  !insertmacro DeskhookUnregExt ".txz"
-  !insertmacro DeskhookUnregExt ".bz2"
-  !insertmacro DeskhookUnregExt ".tbz2"
-  !insertmacro DeskhookUnregExt ".zst"
-  !insertmacro DeskhookUnregExt ".tzst"
-  !insertmacro DeskhookUnregExt ".iso"
-  !insertmacro DeskhookUnregExt ".cab"
-  !insertmacro DeskhookUnregExt ".lzh"
-  !insertmacro DeskhookUnregExt ".lha"
-  !insertmacro DeskhookUnregExt ".arj"
-  !insertmacro DeskhookUnregExt ".001"
-  DeleteRegKey HKCU "Software\Classes\Deskhook.Archive"
-  DeleteRegKey HKCU "Software\Classes\Applications\Deskhook.exe"
-  DeleteRegKey HKCU "Software\Deskhook\Capabilities"
-  DeleteRegKey /ifempty HKCU "Software\Deskhook"
-  DeleteRegValue HKCU "Software\RegisteredApplications" "Deskhook"
-!macroend
-
 Section "Uninstall"
   SetDetailsPrint none
 !ifdef SCREENSHOT_PAGE
@@ -1578,10 +1541,8 @@ Section "Uninstall"
   !endif
 !else
   Call un.EnsureNotRunning
-  ; 탐색기 오른쪽 클릭 메뉴·연결 프로그램 등록을 지운다 (이 설치 폴더의 폰브릿지를 가리키는 것만)
-  ExecWait '"$INSTDIR\${EXE}" --unregister-shell'
-  ; exe가 없거나 실패해도 남지 않게, 폰브릿지 이름이 붙은 키만 설치 프로그램이 한 번 더 지운다
-  !insertmacro DeskhookUnregister
+  ; Windows 시작 프로그램 등록(앱의 '로그인할 때 시작')
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Deskhook"
   Delete "$SMPROGRAMS\${APP}.lnk"
   Delete "$DESKTOP\${APP}.lnk"
   RMDir /r "$INSTDIR\_internal"
