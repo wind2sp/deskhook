@@ -855,11 +855,16 @@ class MainWindow(QMainWindow):
         b.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
         meta = QHBoxLayout()
         meta.setSpacing(5)
+        why_txt = ""
         if out:
             st = m.get("state", "")
             by = self.app.pc_name(m.get("by"))
             if st == "failed":
                 meta.addWidget(label(f"{_hm(m['time'])} · {tr('sms.state.failed')}", "fail"))
+                err = str((m.get("entry") or {}).get("err") or "")
+                if err:
+                    why = tr(f"sms.err.{err}")
+                    why_txt = why if why != f"sms.err.{err}" else tr("sms.err.other", code=err)
                 meta.addWidget(button(tr("sms.retry"), "rowlink", lambda _c=False, x=m["entry"]: self._retry_sms(x)))
             else:
                 if st:
@@ -876,6 +881,10 @@ class MainWindow(QMainWindow):
         mw = QWidget()
         mw.setLayout(meta)
         col.addWidget(mw, 0, Qt.AlignRight if out else Qt.AlignLeft)
+        if why_txt:
+            wl = label(why_txt, "caption")      # 줄바꿈 라벨은 좁게 잡혀 잘려서 한 줄로
+            wl.setToolTip(why_txt)
+            col.addWidget(wl, 0, Qt.AlignRight)
         if out:
             row.addStretch(1)
             row.addLayout(col)

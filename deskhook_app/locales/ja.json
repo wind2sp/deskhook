@@ -178,5 +178,11 @@
   "card.connect_hint": "6桁のコードで接続",
   "sms.hist_note": "スマホの受信箱にある直近{d}日のメッセージです。",
   "sms.find": "名前・番号・内容で検索",
-  "sms.to_hint2": "名前または番号"
+  "sms.to_hint2": "名前または番号",
+  "sms.err.no_permission": "スマホで「SMS送信」がオフです。Deskhookアプリで許可してください。",
+  "sms.err.no_service": "スマホが通信網につながっていません。",
+  "sms.err.radio_off": "スマホが機内モードです。",
+  "sms.err.timeout": "スマホから90秒以内に結果が届きませんでした。",
+  "sms.err.generic_failure": "通信会社がメッセージを受け付けませんでした。番号を確認してください。",
+  "sms.err.other": "送信できなかった理由: {code}"
 }

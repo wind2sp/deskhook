@@ -178,5 +178,11 @@
   "card.connect_hint": "6자리 코드로 연결해요",
   "sms.hist_note": "폰 문자함의 최근 {d}일 문자예요.",
   "sms.find": "이름·번호·내용 찾기",
-  "sms.to_hint2": "이름이나 번호"
+  "sms.to_hint2": "이름이나 번호",
+  "sms.err.no_permission": "폰에서 '문자 보내기'가 꺼져 있어요. 폰 Deskhook 앱에서 허용해 주세요.",
+  "sms.err.no_service": "폰이 통신망에 연결돼 있지 않아요.",
+  "sms.err.radio_off": "폰이 비행기 모드예요.",
+  "sms.err.timeout": "폰이 90초 안에 결과를 알려 주지 않았어요.",
+  "sms.err.generic_failure": "통신사가 문자를 받지 않았어요. 번호를 확인해 주세요.",
+  "sms.err.other": "보내지 못한 이유: {code}"
 }

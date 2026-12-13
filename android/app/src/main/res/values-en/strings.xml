@@ -100,4 +100,7 @@
     <string name="update_failed">Couldn\'t get the update. Check that the PC is connected</string>
     <string name="update_allow_install">Allow Deskhook to install apps, then tap again</string>
     <string name="perm_blocked">Can\'t allow it here. Allow it under Permissions in App info. If it is blocked, tap ⋮ (top right) → \'Allow restricted settings\' first.</string>
+    <string name="perm_tile">Clipboard to PC tile</string>
+    <string name="perm_tile_hint">Send what you copied on the phone from Quick Settings</string>
+    <string name="add_tile">Add</string>
 </resources>

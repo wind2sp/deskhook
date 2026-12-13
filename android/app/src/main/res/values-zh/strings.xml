@@ -99,4 +99,7 @@
     <string name="update_failed">未能获取更新。请确认电脑已连接</string>
     <string name="update_allow_install">请允许 Deskhook 安装应用，然后再点按一次</string>
     <string name="perm_blocked">无法在此处允许。请在“应用信息”的“权限”中允许。如被阻止，请先点右上角 ⋮ →“允许受限制的设置”。</string>
+    <string name="perm_tile">“剪贴板发到电脑”快捷开关</string>
+    <string name="perm_tile_hint">在快捷设置中一点，把手机上复制的文字发到电脑</string>
+    <string name="add_tile">添加</string>
 </resources>

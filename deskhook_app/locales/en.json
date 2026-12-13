@@ -178,5 +178,11 @@
   "card.connect_hint": "Pair with a 6-digit code",
   "sms.hist_note": "Messages from the last {d} days in the phone's inbox.",
   "sms.find": "Search name, number or text",
-  "sms.to_hint2": "Name or number"
+  "sms.to_hint2": "Name or number",
+  "sms.err.no_permission": "\"Send SMS\" is off on the phone. Allow it in the Deskhook phone app.",
+  "sms.err.no_service": "The phone has no mobile service.",
+  "sms.err.radio_off": "The phone is in airplane mode.",
+  "sms.err.timeout": "The phone did not report a result within 90 seconds.",
+  "sms.err.generic_failure": "The carrier did not accept the message. Check the number.",
+  "sms.err.other": "Reason: {code}"
 }

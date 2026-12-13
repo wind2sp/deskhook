@@ -178,5 +178,11 @@
   "card.connect_hint": "用 6 位代码连接",
   "sms.hist_note": "手机收件箱中最近 {d} 天的短信。",
   "sms.find": "搜索姓名、号码或内容",
-  "sms.to_hint2": "姓名或号码"
+  "sms.to_hint2": "姓名或号码",
+  "sms.err.no_permission": "手机上的“发送短信”已关闭。请在 Deskhook 手机应用中允许。",
+  "sms.err.no_service": "手机没有连接到移动网络。",
+  "sms.err.radio_off": "手机处于飞行模式。",
+  "sms.err.timeout": "手机在 90 秒内没有返回结果。",
+  "sms.err.generic_failure": "运营商未接受该短信。请检查号码。",
+  "sms.err.other": "发送失败原因：{code}"
 }

@@ -286,6 +286,19 @@ class MainActivity : Activity() {
             val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
             open(i, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         })
+        // 폰에서 복사한 글은 안드로이드가 뒤에서 못 읽게 하므로 사용자가 눌러 보낸다: 빠른 설정 타일
+        if (Build.VERSION.SDK_INT >= 33) {
+            permBox.addView(permRow(getString(R.string.perm_tile), ClipTile.added(this),
+                getString(R.string.perm_tile_hint), getString(R.string.add_tile)) {
+                getSystemService(android.app.StatusBarManager::class.java)?.requestAddTileService(
+                    android.content.ComponentName(this, ClipTile::class.java), getString(R.string.action_clip_to_pc),
+                    android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_stat), mainExecutor) { r ->
+                    if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                        r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) ClipTile.setAdded(this, true)
+                    renderPerms()
+                }
+            })
+        }
     }
 
     private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
