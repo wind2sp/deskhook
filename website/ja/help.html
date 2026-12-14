@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- 이 파일은 build-i18n.mjs가 _templates/help.html + i18n/ja.json으로 만든 결과입니다. 직접 고치지 말고 템플릿·번역을 고친 뒤 다시 생성하세요. -->
+<html lang="ja" data-lang="ja" data-root="../" data-page="help" data-public="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deskhook トラブルシューティング: インストール・接続・権限・SMS・クリップボード</title>
+<meta name="description" content="Deskhook のインストールや使用中につまずく点と解決方法。Play プロテクト、制限付き設定、SMS 送信の権限、ファイアウォール、クリップボード、アップデート。">
+<meta property="og:title" content="Deskhook トラブルシューティング: インストール・接続・権限・SMS・クリップボード">
+<meta property="og:description" content="Deskhook のインストールや使用中につまずく点と解決方法。Play プロテクト、制限付き設定、SMS 送信の権限、ファイアウォール、クリップボード、アップデート。">
+<meta name="theme-color" content="#2A5B8C">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deskhook">
+<meta property="og:locale" content="ja_JP">
+<link rel="canonical" href="https://gdra.mycafe24.com/deskhook/ja/help.html">
+<link rel="alternate" hreflang="ko" href="https://gdra.mycafe24.com/deskhook/help.html">
+<link rel="alternate" hreflang="en" href="https://gdra.mycafe24.com/deskhook/en/help.html">
+<link rel="alternate" hreflang="ja" href="https://gdra.mycafe24.com/deskhook/ja/help.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://gdra.mycafe24.com/deskhook/zh/help.html">
+<link rel="alternate" hreflang="x-default" href="https://gdra.mycafe24.com/deskhook/help.html">
+<meta property="og:url" content="https://gdra.mycafe24.com/deskhook/ja/help.html">
+<meta property="og:image" content="https://gdra.mycafe24.com/deskhook/assets/img/og-image.png">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deskhook のアイコンと PC の SMS 画面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=1">
+<script src="../assets/js/lang.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Deskhook</a>
+    <nav aria-label="メインメニュー">
+      <a href="./#features" class="hide-sm">機能</a>
+      <a href="download.html#install" class="hide-sm">インストール方法</a>
+      <a href="help.html" class="hide-sm">トラブルシューティング</a>
+      <a href="download.html" class="nav-dl">ダウンロード</a>
+    </nav>
+    <details class="lang">
+      <summary aria-label="言語を選択"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3"/></svg><span>JA</span></summary>
+      <ul>
+        <li><a href="../help.html" hreflang="ko" lang="ko" data-setlang="ko">한국어</a></li>
+        <li><a href="../en/help.html" hreflang="en" lang="en" data-setlang="en">English</a></li>
+        <li><a href="../ja/help.html" hreflang="ja" lang="ja" data-setlang="ja" aria-current="true">日本語</a></li>
+        <li><a href="../zh/help.html" hreflang="zh-Hans" lang="zh-Hans" data-setlang="zh">简体中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section>
+    <div class="wrap narrow">
+      <h1 style="font-size:clamp(28px,3.6vw,38px)">トラブルシューティング</h1>
+      <p class="lead" style="font-size:17px">実際にインストールして使う中でつまずいた点を、症状別にまとめました。タイトルをクリックすると解決方法が開きます。</p>
+      <nav class="help-nav" aria-label="トラブルシューティングの分類">
+        <a href="#install">インストール</a>
+        <a href="#connect">接続</a>
+        <a href="#perm">権限と SMS</a>
+        <a href="#clip">クリップボード</a>
+        <a href="#files">ファイル</a>
+        <a href="#update">アップデート</a>
+      </nav>
+      <div class="help-group" id="install">
+        <h2>インストール</h2>
+        <p>PC とスマホに初めてインストールするとき</p>
+        <div class="faq">
+          <details id="smartscreen"><summary>PC で「Windows によって PC が保護されました」と表示される</summary><div class="ans"><p>まだコード署名をしていないプログラムのため、Windows SmartScreen が表示する画面です。<b>詳細情報 → 実行</b>をクリックするとインストールできます。</p><p class="why">ダウンロードしたファイルが正しいか気になる場合は、ダウンロードページの SHA-256 値と比べてください。</p></div></details>
+          <details id="playprotect"><summary>スマホで「Play プロテクトによりブロックされました」「有害なアプリ」と表示される</summary><div class="ans"><p>Google Play プロテクトは、ブラウザーでダウンロードしたアプリが通知の読み取りや SMS などの権限を使う場合、インストールをブロックします。Deskhook はこの 2 つの権限が必須のため対象になります。</p><ol><li>Play ストアアプリ → 右上のプロフィール → <b>Play プロテクト</b> → 右上の歯車アイコン</li><li><b>Play プロテクトでアプリをスキャンする</b>を一時的にオフ</li><li>ダウンロードした APK をもう一度開いてインストール</li><li>インストールが終わったらアプリのスキャンをオンに戻す</li></ol><p class="why">オンに戻しても、インストール済みの Deskhook はそのまま使えます。後でスキャン時にもう一度警告が出たら、アプリを残すほうを選んでください。</p></div></details>
+          <details id="unknown"><summary>「不明なアプリ」のためインストールできないと表示される</summary><div class="ans"><p>APK を開いたブラウザー(Samsung Internet、Chrome など)にインストールを許可する必要があります。画面の<b>設定</b>をタップして「この提供元のアプリを許可」をオンにし、戻ってもう一度インストールしてください。</p></div></details>
+          <details id="autoblock"><summary>Samsung のスマホでインストールやアップデートが何も表示されずに失敗する</summary><div class="ans"><p>Samsung の<b>自動ブロッカー</b>がオンになっていると、ブラウザーやほかのアプリからのインストールをブロックします。</p><ol><li>設定 → セキュリティとプライバシー → <b>自動ブロッカー</b>を一時的にオフ</li><li>APK をもう一度インストール</li><li>終わったら自動ブロッカーをオンに戻してかまいません</li></ol></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="connect">
+        <h2>接続</h2>
+        <p>スマホが PC を見つけられない、接続がよく切れるとき</p>
+        <div class="faq">
+          <details id="notfound"><summary>スマホで「PCを探す」をタップしても PC が表示されない</summary><div class="ans"><ol><li>スマホと PC が<b>同じ Wi-Fi</b>(同じルーター)にあるか確認してください。スマホがモバイルデータやほかの Wi-Fi に接続していると見つけられません。</li><li>PC で Deskhook が起動しているか確認してください(タスクバーの通知領域のアイコン)。</li><li>Windows ファイアウォールで Deskhook の<b>プライベート ネットワーク</b>が許可されているか確認してください。最初に「キャンセル」を押した場合は、Windows セキュリティ → ファイアウォールとネットワーク保護 → ファイアウォールによるアプリケーションの許可 で Deskhook にチェックを入れてください。</li><li>PC のネットワークが「パブリック」になっていると、プライベート ネットワークの許可が適用されません。設定 → ネットワークとインターネット → Wi-Fi のプロパティで<b>プライベート ネットワーク</b>に変更してください。</li><li>それでも見つからない場合は、スマホの<b>IPで追加</b>に PC のアドレスを入力してください。アドレスは PC アプリの接続画面に表示されます。</li></ol><p class="why">ゲスト用 Wi-Fi や職場の Wi-Fi では、端末どうしの通信が禁止されていることがあります(AP 分離)。この場合 Deskhook は使えません。</p></div></details>
+          <details id="code"><summary>接続コードが違う、またはロックされたと表示される</summary><div class="ans"><p>コードは PC アプリの接続画面に表示される数字です。5 分たつか、ペアリングを 1 回すると新しいコードに変わるので、いま PC 画面に表示されているコードを入力してください。5 回間違えると 1 分間ロックされるので、少し待ってから入力し直してください。</p></div></details>
+          <details id="drop"><summary>画面を消すと接続が切れる</summary><div class="ans"><p>スマホがバッテリーを節約するために、バックグラウンドで動くアプリを止めているためです。スマホの Deskhook の権限一覧で<b>バッテリー最適化の対象外</b>を許可してください。Samsung のスマホでは、設定 → バッテリー → バックグラウンドでの使用の制限 で、Deskhook が「スリープ中のアプリ」に入っていないかも確認してください。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="perm">
+        <h2>権限と SMS</h2>
+        <p>「許可」がタップできない、SMS が送信されないとき</p>
+        <div class="faq">
+          <details id="restricted"><summary>「SMS送信」「通知へのアクセス」の許可がグレー表示でタップできない</summary><div class="ans"><p>Android 13 以降、ブラウザーでダウンロードしてインストールしたアプリは、SMS や通知へのアクセスなどの重要な権限が<b>「制限付き設定」</b>でロックされます。アプリからは解除できず、スマホで 1 回だけ自分で解除する必要があります。</p><ol><li>スマホの Deskhook で「許可」を 1 回タップしてください(こうすると次のメニューが表示されるようになります)。</li><li>Samsung のスマホでは、設定 → セキュリティとプライバシー → <b>自動ブロッカー</b>を一時的にオフにしてください。オンのままだと次のメニューが表示されません。</li><li>設定 → アプリ → <b>Deskhook</b>(アプリ情報の最初の画面) → 右上の <b>⋮</b> → <b>制限付き設定を許可</b> → 指紋または PIN で確認</li><li>同じ画面の 権限 → SMS → 許可。通知へのアクセスも同じ方法でオンにします。</li><li>自動ブロッカーはオンに戻してかまいません。</li></ol><p class="why">通話中はこのメニューが表示されません。</p></div></details>
+          <details id="adb"><summary>「制限付き設定を許可」メニューがまったく表示されない</summary><div class="ans"><p>一部の最新の Android では、このメニューが表示されないことがあります(Android 17 の Galaxy で実際に確認しました)。その場合は、PC から<b>ワイヤレス デバッグ</b>で直接解除できます。PC に Android SDK Platform-Tools(adb)が必要です。</p><ol><li>スマホ: 設定 → 端末情報 → ソフトウェア情報 → <b>ビルド番号を 7 回</b>タップして開発者向けオプションをオン</li><li>設定 → 開発者向けオプション → <b>ワイヤレス デバッグ</b>をオン → 「ペア設定コードによるデバイスのペア設定」</li><li>PC で、スマホに表示されたアドレスとコードを使って接続:</li></ol><pre class="code small" translate="no">adb pair スマホIP:ペア設定ポート      <span class="dim"># 6 桁のペア設定コードを入力</span>
+adb connect スマホIP:接続ポート
+adb shell appops set com.ninerow.deskhook ACCESS_RESTRICTED_SETTINGS allow
+adb shell pm grant com.ninerow.deskhook android.permission.SEND_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_CONTACTS</pre><p>その後、スマホの Deskhook の「通知へのアクセス → 設定を開く」で通知へのアクセスをオンにしてください。終わったら、ワイヤレス デバッグと開発者向けオプションはオフにしておいてください。</p></div></details>
+          <details id="smsfail"><summary>PC から送った SMS が「送信できませんでした」になる</summary><div class="ans"><p>0.1.5 以降は、吹き出しの下に理由が表示されます。</p><ul><li><b>スマホで「SMS送信」がオフです</b>: スマホの Deskhook で SMS 送信を許可してください。タップできない場合は、先に<a href="#restricted">制限付き設定</a>を解除してください。</li><li><b>スマホが通信網につながっていません · スマホが機内モードです</b>: スマホの電波状態と機内モードを確認してください。</li><li><b>通信会社がメッセージを受け付けませんでした</b>: 宛先の番号と料金プランを確認してください。</li><li><b>スマホから 90 秒以内に結果が届きませんでした</b>: スマホと PC が同じ Wi-Fi に接続しているか確認してください。</li></ul><p>原因を解消したら、送信できなかった SMS を「再送信」で送れます。</p></div></details>
+          <details id="history"><summary>以前の SMS や連絡先の名前が表示されない</summary><div class="ans"><p>スマホの Deskhook で<b>SMS履歴の読み取り</b>と<b>連絡先の読み取り</b>を許可すると、スマホの受信箱の最近の会話と名前が PC に表示されます。</p><ul><li>標準では 30 日分を表示します(PC の設定で変更できます)。</li><li>企業の短い番号は連絡先にないため、番号で表示されます。本文に [配送業者]・[カード会社] のような送信元があれば、それを名前として表示します。</li><li>RCS チャットはスマホの SMS 受信箱に保存されないため、通知で受け取ったものだけが表示されます。</li></ul></div></details>
+          <details id="notifs"><summary>スマホの通知が PC に届かない</summary><div class="ans"><p>スマホの Deskhook で<b>通知へのアクセス</b>が「許可済み」になっているか確認してください。オフの場合は「設定を開く」をタップして Deskhook をオンにします。グレー表示でブロックされている場合は、先に<a href="#restricted">制限付き設定</a>を解除してください。スマホを再起動したあとに届かなくなった場合は、通知へのアクセスをオフにしてからもう一度オンにしてみてください。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="clip">
+        <h2>クリップボード</h2>
+        <p>コピーした文字や画像が届かないとき</p>
+        <div class="faq">
+          <details id="phone2pc"><summary>スマホでコピーしたものが PC に自動で届かない</summary><div class="ans"><p>正常な動作です。Android 10 以降、バックグラウンドで動くアプリはクリップボードを読めません。スマホでコピーしたあと、次のいずれかを 1 回タップしてください。</p><ul><li>クイック設定の <b>PCへクリップボード</b> タイル(スマホの Deskhook の権限一覧のいちばん下にある「追加」で追加します)</li><li>スマホ上部の Deskhook の常駐通知を開いて <b>PCへクリップボード</b> ボタン</li><li>文字や画像を長押しして <b>共有 → PCへ送る</b></li></ul><p class="why">PC でコピーしたものは、タップしなくてもスマホに入ります。</p></div></details>
+          <details id="pc2phone"><summary>PC でコピーしたのに、スマホで貼り付けられない</summary><div class="ans"><ol><li>PC アプリのクリップボード画面で「クリップボードを共有」と「このPCも共有する」がオンになっているか確認してください。</li><li>スマホに<b>「…でコピー」</b>の通知が出ていたら、その通知をタップしてください。端末がバックグラウンドでのクリップボードへの書き込みを制限している場合も、こうすると入ります。</li><li>パスワード管理アプリが機密としてマークした文字は、意図的に送りません。</li></ol></div></details>
+          <details id="image"><summary>画像もクリップボードで送れますか。</summary><div class="ans"><p>0.1.6 から送れます。PC で画像をコピーするとスマホのクリップボードに入り、スマホで画像をコピーしてタイルをタップすると、PC で Ctrl+V で貼り付けられます。スマホから送った画像は PC の受信ファイルのフォルダーにも残ります。30MB を超える画像は送りません。</p><p class="why">画像はスマホといま使っている PC の間でだけやり取りされ、ほかの PC には広がりません。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="files">
+        <h2>ファイル</h2>
+        <p>受信したファイルを探すとき</p>
+        <div class="faq">
+          <details id="where"><summary>受信したファイルはどこにありますか。</summary><div class="ans"><p>PC は <span class="path">ダウンロード\Deskhook 受信ファイル</span>、スマホは <span class="path">Download/Deskhook</span> です。PC 側はファイル画面から直接開けます。</p></div></details>
+          <details id="appfolder"><summary>受信したファイルがプログラムのフォルダーに混ざっている</summary><div class="ans"><p>ZIP 版を「ダウンロード\Deskhook」に展開した場合、以前のバージョン(0.1.5 まで)では受信したファイルがプログラムのファイルと同じフォルダーにたまっていました。0.1.6 からは、受信フォルダーがプログラムのフォルダーと重なると、受信フォルダーを「ダウンロード\Deskhook 受信ファイル」に変更してお知らせします。すでに受信したファイルはそのまま残っているので、手動で移動してください。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="update">
+        <h2>アップデート</h2>
+        <p>新しいバージョンに更新されないとき</p>
+        <div class="faq">
+          <details id="pcupdate"><summary>PC アプリが 0.1.1・0.1.2 から更新されない</summary><div class="ans"><p>この 2 つのバージョンには、更新の最後の段階で止まる不具合がありました(0.1.3 で修正)。1 回だけ<a href="download.html">新しいインストーラー</a>を自分でダウンロードしてインストールしてください。設定とペアリングしたスマホはそのまま残り、以降は自動でアップデートされます。</p></div></details>
+          <details id="phoneupdate"><summary>スマホアプリのアップデートが「アプリはインストールされていません」で終わる</summary><div class="ans"><p>アプリをアンインストールせず、いまのアプリの上に上書きでインストールしてください。アンインストールすると、ペアリング、権限の許可、制限付き設定の解除を最初からやり直す必要があります。</p><ol><li>Samsung のスマホでは<b>自動ブロッカー</b>を一時的にオフ</li><li>スマホの Deskhook に「この提供元のアプリを許可」するよう求められたら許可</li><li>スマホのブラウザーで <span class="path">http://PCのアドレス:47800/app.apk</span> を開いてダウンロードし、「更新」をタップ</li></ol></div></details>
+          <details id="nobutton"><summary>スマホに「新しいバージョンをインストール」ボタンが表示されない</summary><div class="ans"><p>スマホアプリは接続した PC から新しいバージョンを受け取ります。先に PC アプリを最新にして(通知領域の Deskhook アイコンを右クリック → 更新を確認)、スマホがその PC と接続しているか確認してください。</p></div></details>
+        </div>
+      </div>
+      <p class="callout">ここにない問題は、<a href="https://github.com/wind2sp/deskhook/issues" rel="noopener">GitHub の Issues</a> または wind2sp@9rowpar.com までお知らせください。スマホの機種、Android のバージョン、PC・スマホアプリのバージョン、画面に表示された文言を一緒に書いていただけると、早く原因を見つけられます。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <div class="ft-brand"><img src="../assets/img/icon-64.png" alt="" width="24" height="24" loading="lazy">Deskhook</div>
+        <p>Android スマホの通知・SMS・クリップボード・ファイルを、同じ Wi-Fi の Windows PC で扱える無料のオープンソースプログラムです。</p>
+      </div>
+      <div>
+        <h2>サイト内</h2>
+        <ul><li><a href="./#features">機能</a></li><li><a href="download.html#install">インストール方法</a></li><li><a href="help.html">トラブルシューティング</a></li><li><a href="download.html">ダウンロード</a></li></ul>
+      </div>
+      <div>
+        <h2>プロジェクト</h2>
+        <ul>
+          <li><a data-repo="" data-on-text="GitHub のソースコード">ソースコード</a></li>
+          <li><a data-repo="/issues" data-on-text="ご意見・不具合の報告">ご意見・不具合の報告</a></li>
+          <li><a data-repo="/blob/main/LICENSE" data-on-text="ライセンス (GPL-3.0-or-later)">ライセンス: GPL-3.0-or-later</a></li>
+          <li><a href="https://9rowpar.com/" rel="noopener">NINEROW partners</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p><span data-cfg="copyright">© 2026 NINEROW partners Co., Ltd. (나인로우파트너스(주)) and Deskhook contributors · wind2sp@9rowpar.com</span> · <a href="../privacy.html">個人情報の取り扱い</a></p>
+      <p><strong>ライセンス</strong> Deskhook は GNU GPL 3.0 以降で配布しているフリーソフトウェアです。個人・企業を問わず無料で使えます。</p>
+      <p><strong>商標</strong> Windows は Microsoft、Android・Google Play は Google、Galaxy は Samsung Electronics の商標です。Deskhook はこれらの企業とは関係ありません。</p>
+      <p><strong>個人情報</strong> Deskhook にはアカウントもサーバーもありません。通知・SMS・ファイルはお使いのスマホと PC の間だけでやり取りされ、更新の確認時にだけ GitHub に接続します。</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js?v=1" defer></script>
+</body>
+</html>

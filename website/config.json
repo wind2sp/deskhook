@@ -1,0 +1,28 @@
+{
+  "version": "0.1.6",
+  "releaseDate": "2026-12-14",
+  "public": true,
+  "repoUrl": "https://github.com/wind2sp/deskhook",
+  "releaseUrl": "https://github.com/wind2sp/deskhook/releases/latest",
+  "copyright": "© 2026 NINEROW partners Co., Ltd. (나인로우파트너스(주)) and Deskhook contributors · wind2sp@9rowpar.com",
+  "downloads": {
+    "setup": {
+      "url": "https://github.com/wind2sp/deskhook/releases/latest/download/Deskhook-win64-setup.exe",
+      "fileName": "Deskhook-win64-setup.exe",
+      "size": "23.2 MB",
+      "sha256": "24362ebc275f797d4544e9d21d61d72a34dd6b98ef66f6b4df5557e4b056603b"
+    },
+    "win": {
+      "url": "https://github.com/wind2sp/deskhook/releases/latest/download/Deskhook-win64.zip",
+      "fileName": "Deskhook-win64.zip",
+      "size": "31.9 MB",
+      "sha256": "e7a110b770a3472b9d8e7aec17a68a5831321206b4a25146c902f1f9f98e2c10"
+    },
+    "apk": {
+      "url": "https://github.com/wind2sp/deskhook/releases/latest/download/Deskhook-android.apk",
+      "fileName": "Deskhook-android.apk",
+      "size": "3.8 MB",
+      "sha256": "cad3e3f663540daa49d1ffd41265bb2a5dfd3ae26d19464e89a30958be44f1d8"
+    }
+  }
+}

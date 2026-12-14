@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- 이 파일은 build-i18n.mjs가 _templates/help.html + i18n/en.json으로 만든 결과입니다. 직접 고치지 말고 템플릿·번역을 고친 뒤 다시 생성하세요. -->
+<html lang="en" data-lang="en" data-root="../" data-page="help" data-public="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deskhook troubleshooting: install, connection, permissions, messages, clipboard</title>
+<meta name="description" content="Where people get stuck installing and using Deskhook, and how to fix it. Play Protect, restricted settings, SMS permission, firewall, clipboard and updates.">
+<meta property="og:title" content="Deskhook troubleshooting: install, connection, permissions, messages, clipboard">
+<meta property="og:description" content="Where people get stuck installing and using Deskhook, and how to fix it. Play Protect, restricted settings, SMS permission, firewall, clipboard and updates.">
+<meta name="theme-color" content="#2A5B8C">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deskhook">
+<meta property="og:locale" content="en_US">
+<link rel="canonical" href="https://gdra.mycafe24.com/deskhook/en/help.html">
+<link rel="alternate" hreflang="ko" href="https://gdra.mycafe24.com/deskhook/help.html">
+<link rel="alternate" hreflang="en" href="https://gdra.mycafe24.com/deskhook/en/help.html">
+<link rel="alternate" hreflang="ja" href="https://gdra.mycafe24.com/deskhook/ja/help.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://gdra.mycafe24.com/deskhook/zh/help.html">
+<link rel="alternate" hreflang="x-default" href="https://gdra.mycafe24.com/deskhook/help.html">
+<meta property="og:url" content="https://gdra.mycafe24.com/deskhook/en/help.html">
+<meta property="og:image" content="https://gdra.mycafe24.com/deskhook/assets/img/og-image.png">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deskhook icon and the messages screen on a PC">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=1">
+<script src="../assets/js/lang.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Deskhook</a>
+    <nav aria-label="Main menu">
+      <a href="./#features" class="hide-sm">Features</a>
+      <a href="download.html#install" class="hide-sm">Install</a>
+      <a href="help.html" class="hide-sm">Troubleshooting</a>
+      <a href="download.html" class="nav-dl">Download</a>
+    </nav>
+    <details class="lang">
+      <summary aria-label="Choose language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3"/></svg><span>EN</span></summary>
+      <ul>
+        <li><a href="../help.html" hreflang="ko" lang="ko" data-setlang="ko">한국어</a></li>
+        <li><a href="../en/help.html" hreflang="en" lang="en" data-setlang="en" aria-current="true">English</a></li>
+        <li><a href="../ja/help.html" hreflang="ja" lang="ja" data-setlang="ja">日本語</a></li>
+        <li><a href="../zh/help.html" hreflang="zh-Hans" lang="zh-Hans" data-setlang="zh">简体中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section>
+    <div class="wrap narrow">
+      <h1 style="font-size:clamp(28px,3.6vw,38px)">Troubleshooting</h1>
+      <p class="lead" style="font-size:17px">Problems we actually ran into while installing and using Deskhook, sorted by symptom. Click a title to see how to fix it.</p>
+      <nav class="help-nav" aria-label="Troubleshooting categories">
+        <a href="#install">Installing</a>
+        <a href="#connect">Connecting</a>
+        <a href="#perm">Permissions and messages</a>
+        <a href="#clip">Clipboard</a>
+        <a href="#files">Files</a>
+        <a href="#update">Updates</a>
+      </nav>
+      <div class="help-group" id="install">
+        <h2>Installing</h2>
+        <p>When installing on the PC and phone for the first time</p>
+        <div class="faq">
+          <details id="smartscreen"><summary>A 'Windows protected your PC' window appears on the PC</summary><div class="ans"><p>Windows SmartScreen shows this window because the program is not code-signed yet. Click <b>More info → Run anyway</b> to install.</p><p class="why">If you want to make sure the download is genuine, compare it with the SHA-256 value on the download page.</p></div></details>
+          <details id="playprotect"><summary>The phone says 'Blocked by Play Protect' or 'Harmful app'</summary><div class="ans"><p>Google Play Protect blocks installing apps downloaded in a browser if they use permissions such as notification access or SMS. Deskhook needs both, so it gets caught.</p><ol><li>Play Store app → profile icon at the top right → <b>Play Protect</b> → gear icon at the top right</li><li>Turn off <b>Scan apps with Play Protect</b> for a moment</li><li>Open the downloaded APK again and install it</li><li>After installing, turn app scanning back on</li></ol><p class="why">After you turn it back on, the installed Deskhook keeps working. If a warning appears once more during a later scan, choose to keep the app.</p></div></details>
+          <details id="unknown"><summary>It says the app cannot be installed because it is from an unknown source</summary><div class="ans"><p>The browser you opened the APK with (Samsung Internet, Chrome and so on) must be allowed to install apps. Tap <b>Settings</b> in the window, turn on 'Allow from this source', go back and install again.</p></div></details>
+          <details id="autoblock"><summary>On a Samsung phone, installing or updating fails silently</summary><div class="ans"><p>When Samsung's <b>Auto Blocker</b> is on, it blocks installs from browsers and other apps.</p><ol><li>Settings → Security and privacy → turn off <b>Auto Blocker</b> for a moment</li><li>Install the APK again</li><li>When done, you can turn Auto Blocker back on</li></ol></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="connect">
+        <h2>Connecting</h2>
+        <p>When the phone cannot find the PC or the connection often drops</p>
+        <div class="faq">
+          <details id="notfound"><summary>The PC does not appear when I tap 'Find PCs' on the phone</summary><div class="ans"><ol><li>Check that the phone and the PC are on the <b>same Wi-Fi</b> (the same router). If the phone is on mobile data or another Wi-Fi, it cannot find the PC.</li><li>Check that Deskhook is running on the PC (icon in the notification area of the taskbar).</li><li>Check that <b>Private networks</b> is allowed for Deskhook in Windows Firewall. If you clicked 'Cancel' the first time, go to Windows Security → Firewall &amp; network protection → Allow an app through firewall and check Deskhook.</li><li>If the PC's network is set to 'Public', allowing private networks does not apply. Change it to <b>Private network</b> in Settings → Network &amp; internet → Wi-Fi properties.</li><li>If it still does not work, enter the PC's address in <b>Add by IP</b> on the phone. The address is shown on the PC app's Connection screen.</li></ol><p class="why">Guest Wi-Fi and office Wi-Fi sometimes block devices from talking to each other (AP isolation). Deskhook cannot be used there.</p></div></details>
+          <details id="code"><summary>It says the connection code is wrong or locked</summary><div class="ans"><p>The code is the number shown on the PC app's Connection screen. It changes after 5 minutes or after one pairing, so enter the code currently shown on the PC screen. After 5 wrong tries it is locked for 1 minute, so wait and try again.</p></div></details>
+          <details id="drop"><summary>The connection drops when the screen turns off</summary><div class="ans"><p>The phone stops apps running in the background to save battery. Allow <b>Battery optimization exemption</b> in the permission list of Deskhook on the phone. On Samsung phones, also check in Settings → Battery → Background usage limits that Deskhook is not in 'Sleeping apps'.</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="perm">
+        <h2>Permissions and messages</h2>
+        <p>When 'Allow' cannot be tapped or messages are not sent</p>
+        <div class="faq">
+          <details id="restricted"><summary>'Allow' for 'Send SMS' or 'Notification access' is grayed out</summary><div class="ans"><p>Since Android 13, sensitive permissions such as SMS and notification access are locked as <b>restricted settings</b> for apps installed from a browser. The app cannot unlock them. You need to unlock them once on the phone yourself.</p><ol><li>Tap 'Allow' once in Deskhook on the phone (this makes the next menu appear).</li><li>On Samsung phones, go to Settings → Security and privacy → turn off <b>Auto Blocker</b> for a moment. While it is on, the next menu does not appear.</li><li>Settings → Apps → <b>Deskhook</b> (first screen of App info) → <b>⋮</b> at the top right → <b>Allow restricted settings</b> → confirm with your fingerprint or PIN</li><li>On the same screen, Permissions → SMS → Allow. Turn on notification access the same way.</li><li>You can turn Auto Blocker back on.</li></ol><p class="why">This menu does not appear during a call.</p></div></details>
+          <details id="adb"><summary>The 'Allow restricted settings' menu does not appear at all</summary><div class="ans"><p>On some recent Android versions this menu may not appear (we ran into this on a Galaxy with Android 17). In that case you can unlock it from the PC with <b>Wireless debugging</b>. The PC needs Android SDK Platform-Tools (adb).</p><ol><li>Phone: Settings → About phone → Software information → tap <b>Build number 7 times</b> to turn on Developer options</li><li>Settings → Developer options → turn on <b>Wireless debugging</b> → 'Pair device with pairing code'</li><li>On the PC, connect with the address and code shown on the phone:</li></ol><pre class="code small" translate="no">adb pair PHONE_IP:PAIRING_PORT      <span class="dim"># enter the 6-digit pairing code</span>
+adb connect PHONE_IP:CONNECT_PORT
+adb shell appops set com.ninerow.deskhook ACCESS_RESTRICTED_SETTINGS allow
+adb shell pm grant com.ninerow.deskhook android.permission.SEND_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_CONTACTS</pre><p>Then turn on notification access in Deskhook on the phone with 'Notification access → Open settings'. When done, turn off Wireless debugging and Developer options.</p></div></details>
+          <details id="smsfail"><summary>A message sent from the PC shows 'Failed'</summary><div class="ans"><p>Since 0.1.5, the reason is shown under the message bubble.</p><ul><li><b>"Send SMS" is off on the phone</b>: allow Send SMS in Deskhook on the phone. If it cannot be tapped, unlock <a href="#restricted">restricted settings</a> first.</li><li><b>The phone has no mobile service · The phone is in airplane mode</b>: check the phone's signal and airplane mode.</li><li><b>The carrier did not accept the message</b>: check the recipient's number and your plan.</li><li><b>The phone did not report a result within 90 seconds</b>: check that the phone and the PC are on the same Wi-Fi.</li></ul><p>After fixing it, you can send the failed message with 'Send again'.</p></div></details>
+          <details id="history"><summary>Earlier messages or contact names do not appear</summary><div class="ans"><p>Allow <b>Read SMS</b> and <b>Read contacts</b> in Deskhook on the phone, and recent conversations from the phone's inbox and names appear on the PC.</p><ul><li>By default, 30 days are shown (you can change this in the PC settings).</li><li>Short company numbers are not in your contacts, so they appear as numbers. If the message names the sender, such as [courier] or [card company], that is shown as the name.</li><li>RCS chat messages are not stored in the phone's SMS inbox, so only those received as notifications are shown.</li></ul></div></details>
+          <details id="notifs"><summary>Phone notifications do not reach the PC</summary><div class="ans"><p>Check that <b>Notification access</b> shows 'Allowed' in Deskhook on the phone. If it is off, tap 'Open settings' and turn on Deskhook. If it is grayed out, unlock <a href="#restricted">restricted settings</a> first. If notifications stop after restarting the phone, turn notification access off and on again.</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="clip">
+        <h2>Clipboard</h2>
+        <p>When copied text or pictures do not come across</p>
+        <div class="faq">
+          <details id="phone2pc"><summary>What I copy on the phone does not go to the PC automatically</summary><div class="ans"><p>This is expected. Since Android 10, apps running in the background cannot read the clipboard. After copying on the phone, tap one of these once.</p><ul><li>The <b>Clipboard to PC</b> tile in Quick Settings (add it with 'Add' at the bottom of the permission list in Deskhook on the phone)</li><li>Expand the Deskhook ongoing notification at the top of the phone and tap the <b>Clipboard to PC</b> button</li><li>Touch and hold text or a picture, then <b>Share → Send to PC</b></li></ul><p class="why">What you copy on the PC reaches the phone without tapping anything.</p></div></details>
+          <details id="pc2phone"><summary>I copied on the PC, but cannot paste on the phone</summary><div class="ans"><ol><li>On the PC app's Clipboard screen, check that 'Share clipboard' and 'Include this PC' are on.</li><li>If a <b>'Copied on …'</b> notification appeared on the phone, tap it. This works even when the device blocks writing to the clipboard in the background.</li><li>Text that a password manager marks as sensitive is deliberately not sent.</li></ol></div></details>
+          <details id="image"><summary>Does the clipboard work with pictures?</summary><div class="ans"><p>Yes, since 0.1.6. When you copy a picture on the PC, it goes to the phone clipboard. When you copy a picture on the phone and tap the tile, you can paste it on the PC with Ctrl+V. Pictures sent from the phone are also kept in the received files folder on the PC. Pictures over 30 MB are not sent.</p><p class="why">Pictures go only between the phone and the PC you are using. They are not passed on to other PCs.</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="files">
+        <h2>Files</h2>
+        <p>When looking for received files</p>
+        <div class="faq">
+          <details id="where"><summary>Where are received files?</summary><div class="ans"><p>On the PC, <span class="path">Downloads\Deskhook Received</span>. On the phone, <span class="path">Download/Deskhook</span>. On the PC, you can open the folder directly from the Files screen.</p></div></details>
+          <details id="appfolder"><summary>Received files are mixed in with the program folder</summary><div class="ans"><p>If you extracted the zip version to 'Downloads\Deskhook', earlier versions (up to 0.1.5) saved received files in the same folder as the program files. Since 0.1.6, if the receive folder overlaps the program folder, Deskhook changes it to 'Downloads\Deskhook Received' and tells you. Files already received stay where they are, so move them yourself.</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="update">
+        <h2>Updates</h2>
+        <p>When the app does not update to the new version</p>
+        <div class="faq">
+          <details id="pcupdate"><summary>The PC app does not update from 0.1.1 or 0.1.2</summary><div class="ans"><p>These two versions had a bug that stopped at the last step of updating (fixed in 0.1.3). Download and install the <a href="download.html">new installer</a> yourself once. Your settings and paired phone are kept, and updates are automatic after that.</p></div></details>
+          <details id="phoneupdate"><summary>The phone app update ends with 'App not installed'</summary><div class="ans"><p>Do not uninstall the app. Install over the current app instead. If you uninstall it, you need to pair, allow permissions and unlock restricted settings again from the start.</p><ol><li>On Samsung phones, turn off <b>Auto Blocker</b> for a moment</li><li>If Deskhook on the phone asks you to allow Deskhook to install apps, allow it</li><li>Open <span class="path">http://PC-address:47800/app.apk</span> in the phone's browser, download it and tap 'Update'</li></ol></div></details>
+          <details id="nobutton"><summary>The 'Install version' button does not appear on the phone</summary><div class="ans"><p>The phone app gets new versions from the connected PC. First update the PC app to the latest version (right-click the Deskhook icon in the notification area → Check for updates), then check that the phone is connected to that PC.</p></div></details>
+        </div>
+      </div>
+      <p class="callout">For problems not listed here, let us know through <a href="https://github.com/wind2sp/deskhook/issues" rel="noopener">GitHub Issues</a> or at wind2sp@9rowpar.com. Including your phone model, Android version, PC and phone app versions, and the exact message on screen helps us find the cause quickly.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <div class="ft-brand"><img src="../assets/img/icon-64.png" alt="" width="24" height="24" loading="lazy">Deskhook</div>
+        <p>A free, open-source program for handling your Android phone's notifications, text messages, clipboard and files on a Windows PC on the same Wi-Fi.</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul><li><a href="./#features">Features</a></li><li><a href="download.html#install">Install</a></li><li><a href="help.html">Troubleshooting</a></li><li><a href="download.html">Download</a></li></ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a data-repo="" data-on-text="Source code on GitHub">Source code</a></li>
+          <li><a data-repo="/issues" data-on-text="Feedback and bug reports">Feedback and bug reports</a></li>
+          <li><a data-repo="/blob/main/LICENSE" data-on-text="License (GPL-3.0-or-later)">License: GPL-3.0-or-later</a></li>
+          <li><a href="https://9rowpar.com/" rel="noopener">NINEROW partners</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p><span data-cfg="copyright">© 2026 NINEROW partners Co., Ltd. (나인로우파트너스(주)) and Deskhook contributors · wind2sp@9rowpar.com</span> · <a href="../privacy.html">Privacy notice</a></p>
+      <p><strong>License</strong> Deskhook is free software released under the GNU GPL 3.0 or later. Individuals and companies can use it at no cost.</p>
+      <p><strong>Trademarks</strong> Windows is a trademark of Microsoft, Android and Google Play are trademarks of Google, and Galaxy is a trademark of Samsung Electronics. Deskhook is not affiliated with them.</p>
+      <p><strong>Privacy</strong> Deskhook has no accounts and no servers. Notifications, messages and files travel only between your phone and your PC. It connects to GitHub only to check for updates.</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js?v=1" defer></script>
+</body>
+</html>

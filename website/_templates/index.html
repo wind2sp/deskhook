@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- 이 파일은 build-i18n.mjs가 _templates/index.html + i18n/{{_lang}}.json으로 만든 결과입니다. 직접 고치지 말고 템플릿·번역을 고친 뒤 다시 생성하세요. -->
+<html lang="{{_htmlLang}}" data-lang="{{_lang}}" data-root="{{_root}}" data-page="index" data-public="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{index.title|a}}</title>
+<meta name="description" content="{{index.description|a}}">
+<meta property="og:title" content="{{index.title|a}}">
+<meta property="og:description" content="{{index.description|a}}">
+{{> head}}
+</head>
+<body>
+{{> header}}
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">{{index.eyebrow}}</p>
+        <h1>{{index.h1}}</h1>
+        <p class="lead">{{index.lead}}</p>
+        <div class="cta">
+          <a class="btn primary" href="download.html">{{index.ctaDownload}}</a>
+          <a class="btn" href="download.html#install">{{index.ctaInstall}}</a>
+        </div>
+        <p class="meta">{{index.metaVersion}} <span data-cfg="version">0.1.6</span> · {{index.metaRest}}</p>
+      </div>
+      <figure class="shot"><img src="{{_root}}assets/img/notifs{{index.shotSuffix}}.png" alt="{{index.shotAlt|a}}" width="1225" height="825"></figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="sec-title">{{index.pains.h2}}</h2>
+      <div class="pains">
+        <div><p class="q">{{index.pains.q1}}</p><p>{{index.pains.a1}}</p></div>
+        <div><p class="q">{{index.pains.q2}}</p><p>{{index.pains.a2}}</p></div>
+        <div><p class="q">{{index.pains.q3}}</p><p>{{index.pains.a3}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="features">
+    <section class="feature">
+      <div class="wrap split">
+        <div>
+          <p class="k">{{index.f1.k}}</p>
+          <h2>{{index.f1.h}}</h2>
+          <p>{{index.f1.p}}</p>
+          <ul class="ticks">{{index.f1.items}}</ul>
+        </div>
+        <figure class="shot"><img src="{{_root}}assets/img/notifs{{index.shotSuffix}}.png" alt="{{index.f1.alt|a}}" width="1225" height="825" loading="lazy"></figure>
+      </div>
+    </section>
+    <section class="feature rev">
+      <div class="wrap split">
+        <figure class="shot"><img src="{{_root}}assets/img/sms{{index.shotSuffix}}.png" alt="{{index.f2.alt|a}}" width="1225" height="825" loading="lazy"></figure>
+        <div>
+          <p class="k">{{index.f2.k}}</p>
+          <h2>{{index.f2.h}}</h2>
+          <p>{{index.f2.p}}</p>
+          <ul class="ticks">{{index.f2.items}}</ul>
+        </div>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="wrap split">
+        <div>
+          <p class="k">{{index.f3.k}}</p>
+          <h2>{{index.f3.h}}</h2>
+          <p>{{index.f3.p}}</p>
+          <ul class="ticks">{{index.f3.items}}</ul>
+        </div>
+        <figure class="shot"><img src="{{_root}}assets/img/clip{{index.shotSuffix}}.png" alt="{{index.f3.alt|a}}" width="1225" height="825" loading="lazy"></figure>
+      </div>
+    </section>
+    <section class="feature rev">
+      <div class="wrap split">
+        <figure class="shot"><img src="{{_root}}assets/img/files{{index.shotSuffix}}.png" alt="{{index.f4.alt|a}}" width="1225" height="825" loading="lazy"></figure>
+        <div>
+          <p class="k">{{index.f4.k}}</p>
+          <h2>{{index.f4.h}}</h2>
+          <p>{{index.f4.p}}</p>
+          <ul class="ticks">{{index.f4.items}}</ul>
+        </div>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="wrap split">
+        <div>
+          <p class="k">{{index.f5.k}}</p>
+          <h2>{{index.f5.h}}</h2>
+          <p>{{index.f5.p}}</p>
+          <ul class="ticks">{{index.f5.items}}</ul>
+        </div>
+        <figure class="shot"><img src="{{_root}}assets/img/link{{index.shotSuffix}}.png" alt="{{index.f5.alt|a}}" width="1225" height="825" loading="lazy"></figure>
+      </div>
+    </section>
+  </div>
+
+  <section class="band" id="ways">
+    <div class="wrap narrow">
+      <h2 class="sec-title">{{index.ways.h2}}</h2>
+      <p class="sec-lead">{{index.ways.p}}</p>
+      <table class="ways">
+        <thead><tr><th></th><th>{{index.ways.toPc}}</th><th>{{index.ways.toPhone}}</th></tr></thead>
+        <tbody>{{index.ways.rows}}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap narrow">
+      <h2 class="sec-title">{{index.limits.h2}}</h2>
+      <p class="sec-lead">{{index.limits.p}}</p>
+      <ul class="ticks">{{index.limits.items}}</ul>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap narrow">
+      <h2 class="sec-title">{{index.faq.h2}}</h2>
+      <div class="faq">
+{{_faq}}
+      </div>
+      <p class="note center">{{index.faq.more}}</p>
+    </div>
+  </section>
+
+  <section class="last">
+    <div class="wrap center">
+      <h2 class="sec-title">{{index.last.h2}}</h2>
+      <p class="sec-lead">{{index.last.p}}</p>
+      <div class="cta center"><a class="btn primary" href="download.html">{{index.ctaDownload}}</a><a class="btn" href="help.html">{{index.ctaHelp}}</a></div>
+    </div>
+  </section>
+</main>
+
+{{> footer}}
+</body>
+</html>

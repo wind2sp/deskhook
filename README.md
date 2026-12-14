@@ -3,7 +3,7 @@
 안드로이드 폰과 Windows PC를 같은 Wi-Fi 안에서 바로 연결해 알림, 문자, 클립보드, 파일을 주고받는 프로그램입니다.
 계정과 인터넷 서버가 없고, 폰 하나에 PC 여러 대를 연결하면 모든 PC가 같은 알림·클립보드·보낸 문자·설정을 봅니다.
 
-> 이름은 아직 정하는 중입니다(임시 이름 Deskhook). 후보와 조사: [docs/NAME_RESEARCH.md](docs/NAME_RESEARCH.md)
+홈페이지: https://gdra.mycafe24.com/deskhook/ (설치 방법 · 문제 해결)
 
 ## 하는 일
 
@@ -17,7 +17,7 @@
 ## 설치
 
 - PC: [Releases](https://github.com/wind2sp/deskhook/releases)의 `Deskhook-win64-setup.exe`를 권합니다. 관리자 권한 없이 이 계정에 설치됩니다.
-  `Deskhook-win64.zip`은 설치 없이 쓰는 판입니다. 폰에서 받은 파일은 `내려받기\Deskhook 받은 파일`에 저장되며,
+  `Deskhook-win64.zip`은 설치 없이 쓰는 판입니다. 폰에서 받은 파일은 `다운로드\Deskhook 받은 파일`에 저장되며,
   프로그램 폴더와 겹치면 Deskhook이 받는 폴더를 자동으로 옮깁니다.
 - 폰: Releases의 `Deskhook-android.apk`. 그다음부터는 연결된 PC에서 자동 업데이트됩니다.
 

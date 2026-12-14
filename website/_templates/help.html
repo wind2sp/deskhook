@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- 이 파일은 build-i18n.mjs가 _templates/help.html + i18n/{{_lang}}.json으로 만든 결과입니다. 직접 고치지 말고 템플릿·번역을 고친 뒤 다시 생성하세요. -->
+<html lang="{{_htmlLang}}" data-lang="{{_lang}}" data-root="{{_root}}" data-page="help" data-public="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{help.title|a}}</title>
+<meta name="description" content="{{help.description|a}}">
+<meta property="og:title" content="{{help.title|a}}">
+<meta property="og:description" content="{{help.description|a}}">
+{{> head}}
+</head>
+<body>
+{{> header}}
+
+<main id="main">
+  <section>
+    <div class="wrap narrow">
+      <h1 style="font-size:clamp(28px,3.6vw,38px)">{{help.h1}}</h1>
+      <p class="lead" style="font-size:17px">{{help.lead}}</p>
+      <nav class="help-nav" aria-label="{{help.navAria|a}}">
+{{_helpnav}}
+      </nav>
+{{_help}}
+      <p class="callout">{{help.contact}}</p>
+    </div>
+  </section>
+</main>
+
+{{> footer}}
+</body>
+</html>

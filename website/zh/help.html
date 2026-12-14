@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- 이 파일은 build-i18n.mjs가 _templates/help.html + i18n/zh.json으로 만든 결과입니다. 직접 고치지 말고 템플릿·번역을 고친 뒤 다시 생성하세요. -->
+<html lang="zh-Hans" data-lang="zh" data-root="../" data-page="help" data-public="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deskhook 问题排查：安装、连接、权限、短信、剪贴板</title>
+<meta name="description" content="安装和使用 Deskhook 时常见的问题及解决方法。Play 保护机制、受限制的设置、发送短信权限、防火墙、剪贴板和更新。">
+<meta property="og:title" content="Deskhook 问题排查：安装、连接、权限、短信、剪贴板">
+<meta property="og:description" content="安装和使用 Deskhook 时常见的问题及解决方法。Play 保护机制、受限制的设置、发送短信权限、防火墙、剪贴板和更新。">
+<meta name="theme-color" content="#2A5B8C">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deskhook">
+<meta property="og:locale" content="zh_CN">
+<link rel="canonical" href="https://gdra.mycafe24.com/deskhook/zh/help.html">
+<link rel="alternate" hreflang="ko" href="https://gdra.mycafe24.com/deskhook/help.html">
+<link rel="alternate" hreflang="en" href="https://gdra.mycafe24.com/deskhook/en/help.html">
+<link rel="alternate" hreflang="ja" href="https://gdra.mycafe24.com/deskhook/ja/help.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://gdra.mycafe24.com/deskhook/zh/help.html">
+<link rel="alternate" hreflang="x-default" href="https://gdra.mycafe24.com/deskhook/help.html">
+<meta property="og:url" content="https://gdra.mycafe24.com/deskhook/zh/help.html">
+<meta property="og:image" content="https://gdra.mycafe24.com/deskhook/assets/img/og-image.png">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deskhook 图标和电脑上的短信界面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=1">
+<script src="../assets/js/lang.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Deskhook</a>
+    <nav aria-label="主菜单">
+      <a href="./#features" class="hide-sm">功能</a>
+      <a href="download.html#install" class="hide-sm">安装方法</a>
+      <a href="help.html" class="hide-sm">问题排查</a>
+      <a href="download.html" class="nav-dl">下载</a>
+    </nav>
+    <details class="lang">
+      <summary aria-label="选择语言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3"/></svg><span>中文</span></summary>
+      <ul>
+        <li><a href="../help.html" hreflang="ko" lang="ko" data-setlang="ko">한국어</a></li>
+        <li><a href="../en/help.html" hreflang="en" lang="en" data-setlang="en">English</a></li>
+        <li><a href="../ja/help.html" hreflang="ja" lang="ja" data-setlang="ja">日本語</a></li>
+        <li><a href="../zh/help.html" hreflang="zh-Hans" lang="zh-Hans" data-setlang="zh" aria-current="true">简体中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section>
+    <div class="wrap narrow">
+      <h1 style="font-size:clamp(28px,3.6vw,38px)">问题排查</h1>
+      <p class="lead" style="font-size:17px">按症状整理了实际安装和使用时遇到的问题。点击标题即可展开解决方法。</p>
+      <nav class="help-nav" aria-label="问题排查分类">
+        <a href="#install">安装</a>
+        <a href="#connect">连接</a>
+        <a href="#perm">权限和短信</a>
+        <a href="#clip">剪贴板</a>
+        <a href="#files">文件</a>
+        <a href="#update">更新</a>
+      </nav>
+      <div class="help-group" id="install">
+        <h2>安装</h2>
+        <p>首次在电脑和手机上安装时</p>
+        <div class="faq">
+          <details id="smartscreen"><summary>电脑上出现“Windows 已保护你的电脑”窗口</summary><div class="ans"><p>程序还没有代码签名，所以 Windows SmartScreen 会显示这个窗口。点击<b>更多信息 → 仍要运行</b>即可安装。</p><p class="why">如果担心下载的文件是否正确，可以与下载页面上的 SHA-256 值进行比较。</p></div></details>
+          <details id="playprotect"><summary>手机上显示“已被 Play 保护机制拦截”或“有害应用”</summary><div class="ans"><p>如果通过浏览器下载的应用使用读取通知或短信等权限，Google Play 保护机制会阻止安装。Deskhook 必须使用这两项权限，因此会被拦截。</p><ol><li>Play 商店应用 → 右上角个人资料 → <b>Play 保护机制</b> → 右上角齿轮图标</li><li>暂时关闭<b>使用 Play 保护机制扫描应用</b></li><li>重新打开下载好的 APK 进行安装</li><li>安装完成后重新开启应用扫描</li></ol><p class="why">重新开启后，已安装的 Deskhook 仍可照常使用。以后扫描时如果再次出现警告，请选择保留该应用。</p></div></details>
+          <details id="unknown"><summary>提示因为是“未知应用”无法安装</summary><div class="ans"><p>需要允许打开 APK 的浏览器（三星浏览器、Chrome 等）安装应用。点按窗口中的<b>设置</b>，开启“允许来自此来源的应用”，然后返回重新安装。</p></div></details>
+          <details id="autoblock"><summary>三星手机上安装或更新没有任何提示就失败了</summary><div class="ans"><p>三星的<b>自动拦截器</b>开启时，会阻止浏览器或其他应用进行安装。</p><ol><li>设置 → 安全和隐私 → 暂时关闭<b>自动拦截器</b></li><li>重新安装 APK</li><li>完成后可以重新开启自动拦截器</li></ol></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="connect">
+        <h2>连接</h2>
+        <p>手机找不到电脑或经常断开时</p>
+        <div class="faq">
+          <details id="notfound"><summary>在手机上点按“查找电脑”也找不到电脑</summary><div class="ans"><ol><li>确认手机和电脑在<b>同一 Wi-Fi</b>（同一路由器）下。如果手机使用移动数据或连着其他 Wi-Fi，就找不到电脑。</li><li>确认电脑上的 Deskhook 正在运行（任务栏通知区域中的图标）。</li><li>确认 Windows 防火墙中 Deskhook 的<b>专用网络</b>已被允许。如果当初点了“取消”，请在 Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙中勾选 Deskhook。</li><li>如果电脑的网络被设为“公用”，允许专用网络就不会生效。请在 设置 → 网络和 Internet → WLAN 属性中改为<b>专用网络</b>。</li><li>如果仍然不行，请在手机的<b>通过 IP 添加</b>中输入电脑地址。地址显示在电脑端应用的连接界面上。</li></ol><p class="why">访客 Wi-Fi 或公司 Wi-Fi 有时会禁止设备之间互相通信（AP 隔离）。这种情况下无法使用 Deskhook。</p></div></details>
+          <details id="code"><summary>提示连接码不正确或已锁定</summary><div class="ans"><p>连接码是电脑端应用连接界面上显示的数字。连接码在 5 分钟后或完成一次配对后会更换，请输入电脑屏幕上当前显示的连接码。输错 5 次会锁定 1 分钟，请稍等后再输入。</p></div></details>
+          <details id="drop"><summary>关闭屏幕后连接就断开</summary><div class="ans"><p>这是因为手机为了省电会停止后台运行的应用。请在手机 Deskhook 的权限列表中允许<b>不进行电池优化</b>。三星手机还请在 设置 → 电池 → 后台使用限制中确认 Deskhook 不在“休眠应用程序”中。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="perm">
+        <h2>权限和短信</h2>
+        <p>“允许”无法点按或短信发不出去时</p>
+        <div class="faq">
+          <details id="restricted"><summary>“发送短信”“通知使用权”的允许按钮显示为灰色，无法点按</summary><div class="ans"><p>从 Android 13 开始，通过浏览器下载安装的应用，其短信、通知使用权等敏感权限会被<b>“受限制的设置”</b>锁定。应用内无法解除，需要在手机上手动解除一次。</p><ol><li>在手机的 Deskhook 中先点按一次“允许”（这样下一步的菜单才会出现）。</li><li>三星手机请在 设置 → 安全和隐私中暂时关闭<b>自动拦截器</b>。开启时下一步的菜单不会出现。</li><li>设置 → 应用程序 → <b>Deskhook</b>（应用信息首页）→ 右上角 <b>⋮</b> → <b>允许受限制的设置</b> → 用指纹或 PIN 确认</li><li>在同一界面的 权限 → 短信 → 允许。通知使用权也用同样的方法开启。</li><li>之后可以重新开启自动拦截器。</li></ol><p class="why">通话中不会出现这个菜单。</p></div></details>
+          <details id="adb"><summary>完全看不到“允许受限制的设置”菜单</summary><div class="ans"><p>在部分较新的 Android 上可能不会出现这个菜单（我们在 Android 17 的 Galaxy 上实际遇到过）。这时可以在电脑上通过<b>无线调试</b>直接解除。电脑上需要 Android SDK Platform-Tools（adb）。</p><ol><li>手机：设置 → 关于手机 → 软件信息 → 连续点按<b>编译编号 7 次</b>，开启开发者选项</li><li>设置 → 开发者选项 → 开启<b>无线调试</b> → “使用配对码配对设备”</li><li>在电脑上用手机屏幕上显示的地址和配对码连接：</li></ol><pre class="code small" translate="no">adb pair 手机IP:配对端口      <span class="dim"># 输入 6 位配对码</span>
+adb connect 手机IP:连接端口
+adb shell appops set com.ninerow.deskhook ACCESS_RESTRICTED_SETTINGS allow
+adb shell pm grant com.ninerow.deskhook android.permission.SEND_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_SMS
+adb shell pm grant com.ninerow.deskhook android.permission.READ_CONTACTS</pre><p>然后在手机 Deskhook 中通过“通知使用权 → 打开设置”开启通知使用权。完成后请关闭无线调试和开发者选项。</p></div></details>
+          <details id="smsfail"><summary>从电脑发送的短信显示“发送失败”</summary><div class="ans"><p>从 0.1.5 开始，消息气泡下方会显示原因。</p><ul><li><b>手机上的“发送短信”已关闭</b>：请在手机 Deskhook 中允许发送短信。如果无法点按，请先解除<a href="#restricted">受限制的设置</a>。</li><li><b>手机没有连接到移动网络 · 手机处于飞行模式</b>：请检查手机信号和飞行模式。</li><li><b>运营商未接受该短信</b>：请检查收件人号码和套餐。</li><li><b>手机在 90 秒内没有返回结果</b>：请确认手机和电脑连接在同一 Wi-Fi 下。</li></ul><p>解决后，可以用“重新发送”再次发送失败的短信。</p></div></details>
+          <details id="history"><summary>看不到以前的短信或联系人姓名</summary><div class="ans"><p>在手机 Deskhook 中允许<b>读取短信记录</b>和<b>读取通讯录</b>后，手机收件箱中的最近对话和姓名就会显示在电脑上。</p><ul><li>默认显示 30 天的记录（可在电脑设置中更改）。</li><li>公司的短号码不在通讯录中，所以显示为号码。如果正文中有 [快递公司]、[信用卡公司] 这样的发送方，就会把它显示为名称。</li><li>RCS 消息不会存入手机短信收件箱，所以只显示以通知形式收到的内容。</li></ul></div></details>
+          <details id="notifs"><summary>手机通知没有发到电脑</summary><div class="ans"><p>请确认手机 Deskhook 中的<b>通知使用权</b>显示为“已允许”。如果是关闭状态，点按“打开设置”并开启 Deskhook。如果显示为灰色被阻止，请先解除<a href="#restricted">受限制的设置</a>。如果手机重启后收不到，请把通知使用权关闭后再重新开启。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="clip">
+        <h2>剪贴板</h2>
+        <p>复制的文字或图片传不过去时</p>
+        <div class="faq">
+          <details id="phone2pc"><summary>手机上复制的内容不会自动发到电脑</summary><div class="ans"><p>这是正常的。从 Android 10 开始，后台运行的应用无法读取剪贴板。在手机上复制后，请点按以下任意一项。</p><ul><li>快捷设置中的<b>剪贴板发到电脑</b>快捷开关（在手机 Deskhook 权限列表最下方用“添加”加入）</li><li>展开手机顶部的 Deskhook 常驻通知，点按<b>剪贴板发到电脑</b>按钮</li><li>长按文字或图片，选择<b>分享 → 发送到电脑</b></li></ul><p class="why">电脑上复制的内容不用点按也会进入手机。</p></div></details>
+          <details id="pc2phone"><summary>在电脑上复制了，但手机上无法粘贴</summary><div class="ans"><ol><li>在电脑端应用的剪贴板界面中，确认“共享剪贴板”和“这台电脑也参与共享”已开启。</li><li>如果手机上出现了<b>“已在 … 复制”</b>通知，请点按该通知。即使设备禁止后台写入剪贴板，这样也能放进去。</li><li>密码管理器标记为敏感的文字会被有意不发送。</li></ol></div></details>
+          <details id="image"><summary>图片也能通过剪贴板传吗？</summary><div class="ans"><p>从 0.1.6 开始可以。在电脑上复制图片会进入手机剪贴板；在手机上复制图片后点按快捷开关，就可以在电脑上用 Ctrl+V 粘贴。从手机发来的图片也会保留在电脑的接收文件文件夹中。超过 30MB 的图片不会发送。</p><p class="why">图片只在手机和当前使用的电脑之间传输，不会扩散到其他电脑。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="files">
+        <h2>文件</h2>
+        <p>查找接收的文件时</p>
+        <div class="faq">
+          <details id="where"><summary>接收的文件在哪里？</summary><div class="ans"><p>电脑在 <span class="path">下载\Deskhook 接收文件</span>，手机在 <span class="path">Download/Deskhook</span>。电脑端可以在文件界面中直接打开。</p></div></details>
+          <details id="appfolder"><summary>接收的文件和程序文件夹混在一起了</summary><div class="ans"><p>如果把 zip 版解压到“下载\Deskhook”，旧版本（0.1.5 及以前）会把接收的文件存到与程序文件相同的文件夹中。从 0.1.6 开始，如果接收文件夹与程序文件夹重叠，会把接收文件夹改为“下载\Deskhook 接收文件”并提示你。已经接收的文件仍在原处，请手动移动。</p></div></details>
+        </div>
+      </div>
+      <div class="help-group" id="update">
+        <h2>更新</h2>
+        <p>无法更新到新版本时</p>
+        <div class="faq">
+          <details id="pcupdate"><summary>电脑端应用无法从 0.1.1 或 0.1.2 更新</summary><div class="ans"><p>这两个版本有在更新最后一步停住的错误（已在 0.1.3 修复）。请手动下载并安装一次<a href="download.html">新的安装程序</a>。设置和已配对的手机会保留，之后会自动更新。</p></div></details>
+          <details id="phoneupdate"><summary>手机应用更新时显示“未安装应用”</summary><div class="ans"><p>不要卸载应用，直接覆盖安装到当前应用上。如果卸载，就需要从头重新配对、允许权限和解除受限制的设置。</p><ol><li>三星手机请暂时关闭<b>自动拦截器</b></li><li>如果手机 Deskhook 提示允许 Deskhook 安装应用，请允许</li><li>用手机浏览器打开 <span class="path">http://电脑地址:47800/app.apk</span> 下载后点按“更新”</li></ol></div></details>
+          <details id="nobutton"><summary>手机上没有出现“安装新版本”按钮</summary><div class="ans"><p>手机应用从已连接的电脑获取新版本。请先把电脑端应用更新到最新版本（右键单击通知区域中的 Deskhook 图标 → 检查更新），并确认手机已与那台电脑连接。</p></div></details>
+        </div>
+      </div>
+      <p class="callout">如果遇到这里没有的问题，请通过 <a href="https://github.com/wind2sp/deskhook/issues" rel="noopener">GitHub Issues</a> 或 wind2sp@9rowpar.com 告诉我们。请一并写明手机型号、Android 版本、电脑端和手机应用的版本以及屏幕上显示的文字，这样能更快找到原因。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <div class="ft-brand"><img src="../assets/img/icon-64.png" alt="" width="24" height="24" loading="lazy">Deskhook</div>
+        <p>在同一 Wi-Fi 下的 Windows 电脑上处理 Android 手机的通知、短信、剪贴板和文件的免费开源程序。</p>
+      </div>
+      <div>
+        <h2>浏览</h2>
+        <ul><li><a href="./#features">功能</a></li><li><a href="download.html#install">安装方法</a></li><li><a href="help.html">问题排查</a></li><li><a href="download.html">下载</a></li></ul>
+      </div>
+      <div>
+        <h2>项目</h2>
+        <ul>
+          <li><a data-repo="" data-on-text="GitHub 源代码">源代码</a></li>
+          <li><a data-repo="/issues" data-on-text="反馈意见和问题">反馈意见和问题</a></li>
+          <li><a data-repo="/blob/main/LICENSE" data-on-text="许可证 (GPL-3.0-or-later)">许可证：GPL-3.0-or-later</a></li>
+          <li><a href="https://9rowpar.com/" rel="noopener">NINEROW partners</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p><span data-cfg="copyright">© 2026 NINEROW partners Co., Ltd. (나인로우파트너스(주)) and Deskhook contributors · wind2sp@9rowpar.com</span> · <a href="../privacy.html">隐私说明</a></p>
+      <p><strong>许可证</strong> Deskhook 是以 GNU GPL 3.0 或更高版本发布的自由软件。个人和公司都可以免费使用。</p>
+      <p><strong>商标</strong> Windows 是 Microsoft 的商标，Android 和 Google Play 是 Google 的商标，Galaxy 是三星电子的商标。Deskhook 与这些公司无关。</p>
+      <p><strong>隐私</strong> Deskhook 没有账户，也没有服务器。通知、短信和文件只在你的手机和电脑之间传输，只有检查更新时才会连接 GitHub。</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js?v=1" defer></script>
+</body>
+</html>

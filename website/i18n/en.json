@@ -1,0 +1,229 @@
+{
+  "meta": { "htmlLang": "en", "ogLocale": "en_US", "short": "EN", "label": "English" },
+  "common": {
+    "brand": "Deskhook",
+    "skip": "Skip to content",
+    "navAria": "Main menu",
+    "langAria": "Choose language",
+    "ogImageAlt": "Deskhook icon and the messages screen on a PC",
+    "nav": { "features": "Features", "install": "Install", "help": "Troubleshooting", "download": "Download" },
+    "footer": {
+      "tagline": "A free, open-source program for handling your Android phone's notifications, text messages, clipboard and files on a Windows PC on the same Wi-Fi.",
+      "exploreH": "Explore",
+      "projectH": "Project",
+      "repoOff": "Source code",
+      "repoOn": "Source code on GitHub",
+      "issuesOff": "Feedback and bug reports",
+      "issuesOn": "Feedback and bug reports",
+      "licenseOff": "License: GPL-3.0-or-later",
+      "licenseOn": "License (GPL-3.0-or-later)",
+      "company": "NINEROW partners",
+      "privacyLink": "Privacy notice",
+      "licenseH": "License",
+      "license": "Deskhook is free software released under the GNU GPL 3.0 or later. Individuals and companies can use it at no cost.",
+      "tmH": "Trademarks",
+      "tm": "Windows is a trademark of Microsoft, Android and Google Play are trademarks of Google, and Galaxy is a trademark of Samsung Electronics. Deskhook is not affiliated with them.",
+      "privacyH": "Privacy",
+      "privacy": "Deskhook has no accounts and no servers. Notifications, messages and files travel only between your phone and your PC. It connects to GitHub only to check for updates."
+    }
+  },
+  "index": {
+    "title": "Deskhook: your phone's notifications, texts, clipboard and files on your PC",
+    "description": "Connect an Android phone and a Windows PC directly over the same Wi-Fi to see notifications, send text messages from the PC, and share the clipboard (text and pictures) and files. No account or server. One phone can connect to several PCs.",
+    "eyebrow": "Free · Open source · Windows + Android",
+    "h1": "Phone notifications on your PC,<br>texts from your keyboard",
+    "lead": "Deskhook connects an Android phone and a Windows PC directly over the same Wi-Fi. See phone notifications on the PC, send text messages with the PC keyboard, and pass copied text, pictures and files in both directions.",
+    "ctaDownload": "Free download",
+    "ctaInstall": "How to install",
+    "ctaHelp": "Troubleshooting",
+    "metaVersion": "Version",
+    "metaRest": "Windows 10 · 11 / Android 10 or later",
+    "shotSuffix": "-en",
+    "shotAlt": "Notifications screen of the Deskhook PC app. Messenger, text message and calendar notifications grouped by date",
+    "pains": {
+      "h2": "When it helps",
+      "q1": "You keep picking up your phone for notifications while working",
+      "a1": "You no longer need to unlock the phone for every verification code, delivery text or messenger notification. Notifications appear in a corner of the PC screen and collect in a list.",
+      "q2": "You are writing a long text on a small phone screen",
+      "a2": "Type it on the PC keyboard and press Enter, and the phone sends it. Earlier conversations and contact names are shown on the PC too.",
+      "q3": "You send pictures and text to yourself to move them",
+      "a3": "Copy on the PC and paste on the phone. A phone picture reaches the PC with one share. Nothing goes through a messenger or email."
+    },
+    "f1": {
+      "k": "Notifications",
+      "h": "See phone notifications on your PC",
+      "p": "Notifications that arrive on the phone are shown in a list on the PC and as Windows notifications. You can reply to text message notifications directly.",
+      "items": ["The app icon color and first letter show which app a notification came from", "Dismissing a notification on one PC also clears it on the other PCs in the group (and on the phone, if you turn that on)", "Sounds and pop-ups appear only on the one PC whose keyboard or mouse you are using"],
+      "alt": "Deskhook notifications screen"
+    },
+    "f2": {
+      "k": "Messages",
+      "h": "Send text messages from the PC keyboard",
+      "p": "Write the recipient and message on the PC, and the phone sends it. Recent conversations from the phone's inbox and contact names appear on the PC as they are.",
+      "items": ["Search conversations by name, number or text. Contacts autocomplete in a new message", "For numbers not in your contacts, the sender named in the message, such as [courier] or [card company], is shown as the name", "If a message cannot be sent, the reason is shown (permission off, sending failed and so on)", "Drag the border between the conversation list and the conversation to change its width"],
+      "alt": "Deskhook messages screen. Conversation list on the left, conversation and input box on the right"
+    },
+    "f3": {
+      "k": "Clipboard",
+      "h": "Copied text and pictures on both sides",
+      "p": "Press Ctrl+C on the PC and you can paste on the phone right away. Pictures work too. On some devices you need to tap the 'Copied on …' notification on the phone. To send what you copied on the phone, tap the 'Clipboard to PC' tile in Quick Settings once.",
+      "items": ["Text goes to every PC in the group. Pictures go between the phone and the PC you are using", "Text that a password manager marks as sensitive is not sent", "Clipboard sharing can be turned off for each PC"],
+      "alt": "Deskhook clipboard screen. Recently shared items and settings"
+    },
+    "f4": {
+      "k": "Files",
+      "h": "Drag and drop files, or share them",
+      "p": "On the PC, drag files onto the window to send them to the phone. On the phone, choose 'Send to PC' from the share menu in the gallery or a file app.",
+      "items": ["Send to: the PC you are using, a PC you choose, or all PCs", "Files from the phone are saved to 'Downloads\\Deskhook Received' on the PC", "Files from the PC are saved to the 'Download/Deskhook' folder on the phone"],
+      "alt": "Deskhook files screen"
+    },
+    "f5": {
+      "k": "Multiple PCs",
+      "h": "One phone, several PCs",
+      "p": "Connect your home PC, laptop and work PC to the same phone, and they all show the same notifications, clipboard text, sent messages and settings. A PC you turn on later catches up as soon as it connects.",
+      "items": ["Pairing is done once with the 6-digit connection code shown on the PC", "The phone app is the center of the group, so no account or cloud is needed", "The Connection screen of the PC app shows whether the phone and each PC are connected"],
+      "alt": "Deskhook Connection screen. One phone connected to two PCs"
+    },
+    "ways": {
+      "h2": "What goes which way",
+      "p": "When the phone and the PC are on the same Wi-Fi, this is what they exchange.",
+      "toPc": "Phone → PC",
+      "toPhone": "PC → Phone",
+      "rows": "<tr><th>Notifications</th><td>Phone notifications in a list on the PC and as Windows notifications</td><td>Dismissing on a PC clears them on the other PCs too (and on the phone, if turned on)</td></tr><tr><th>Messages</th><td>Recent conversations from the phone's inbox and contact names</td><td>The phone sends messages written on the PC</td></tr><tr><th>Clipboard</th><td>'Clipboard to PC' tile, notification button or share (text and pictures)</td><td>Copy on the PC and it is on the phone clipboard right away (text and pictures)</td></tr><tr><th>Files</th><td>Share → 'Send to PC'</td><td>Drag onto the window, or the 'Send files…' button</td></tr>"
+    },
+    "limits": {
+      "h2": "Good to know",
+      "p": "Knowing these points first avoids confusion.",
+      "items": [
+        "<b>It works only on the same Wi-Fi.</b> It does not go through an internet server, so it does not connect when you are away.",
+        "<b>The current version does not encrypt traffic on the Wi-Fi.</b> Use it on Wi-Fi you trust, such as at home or in the office, and not on public Wi-Fi in cafes or airports.",
+        "<b>The phone app is installed as an APK, not from the Play Store.</b> The first install goes through a Play Protect warning and 'restricted settings' once. The steps are listed in <a href=\"download.html#install\">How to install</a>.",
+        "<b>What you copy on the phone needs one tap to reach the PC.</b> Since Android 10, apps running in the background cannot read the clipboard, so tap the 'Clipboard to PC' tile, the notification button or share. What you copy on the PC reaches the phone automatically.",
+        "<b>RCS chat messages are shown only as notifications.</b> They are not stored in the phone's SMS inbox, so their earlier history does not appear on the PC.",
+        "<b>iPhone and macOS are not supported yet.</b> It works on Android 10 or later and Windows 10 · 11 (64-bit)."
+      ]
+    },
+    "faq": {
+      "h2": "Frequently asked questions",
+      "more": "If installing or connecting gets stuck, look up the symptom in <a href=\"help.html\">Troubleshooting</a>.",
+      "items": [
+        { "q": "Is it free? Are there ads?", "a": "It is free and has no ads. It is open source under GPL-3.0, so anyone can read the source code on <a href=\"https://github.com/wind2sp/deskhook\" rel=\"noopener\">GitHub</a>. You can use it at work." },
+        { "q": "Do I need to create an account?", "a": "No. Enter the 6-digit connection code from the PC screen on the phone once to pair them. There is no sign-up, login or cloud." },
+        { "q": "Are my messages and notifications stored anywhere?", "a": "They travel only between the phone and the PC. Nothing is sent to the developer or to any other server. The message history and contacts shown on the PC are kept only in the PC's memory and are not saved to disk." },
+        { "q": "Why is it not on the Play Store?", "a": "Google rarely grants the 'send SMS' permission to apps that are not the default SMS app. Deskhook is distributed as an APK so that sending texts from the PC can stay. Because of this, the first install goes through a Play Protect warning and 'restricted settings'." },
+        { "q": "Can I connect more than one PC?", "a": "Yes. You can pair several PCs, such as a home PC and a laptop, with the same phone. Only picture clipboard goes to the PC you are using, and sounds and pop-ups also appear only on that PC." },
+        { "q": "How do updates work?", "a": "The PC app checks for a new version when it starts and once a day, asks you, and installs it. For the phone app, an 'Install version' button appears on the phone once the PC has the new version. You do not need to download either one yourself." }
+      ]
+    },
+    "last": {
+      "h2": "All you need is a Windows PC and an Android phone",
+      "p": "The simplest way is to download the PC installer first, then get the phone app from the address shown on the PC screen."
+    }
+  },
+  "dl": {
+    "title": "Download Deskhook and how to install",
+    "description": "Download the Deskhook PC installer (Windows) and phone app (Android APK), and the install steps up to the first connection.",
+    "h1": "Download Deskhook",
+    "version": "Version",
+    "license": "Free · GPL-3.0-or-later",
+    "intro": "Install one on the PC and one on the phone. If you install the PC app first, you can get the phone app directly from the address shown on the PC screen.",
+    "pcH": "1. PC (Windows 10 · 11)",
+    "phoneH": "2. Phone (Android 10 or later)",
+    "recommended": "Recommended",
+    "setupH": "Installer",
+    "setupD": "Installs for your account without administrator rights. A Start menu shortcut is created, and a desktop shortcut is an install option.",
+    "setupGet": "Download installer",
+    "zipH": "Zip file (no install)",
+    "zipD": "Extract it to any folder and run Deskhook.exe. Automatic updates work too.",
+    "zipGet": "Download zip",
+    "apkH": "Phone app APK",
+    "apkD": "Open this page in the phone's browser, download and install it. Later updates come from the connected PC.",
+    "apkGet": "Download APK",
+    "fromPcH": "Get it from the PC",
+    "fromPcD": "You can also open the address shown on the PC app's Connection screen in the phone's browser to get the same APK. The PC and the phone must be on the same Wi-Fi.",
+    "hashPending": "Loading…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "viewRelease": "GitHub release and what's new",
+    "install": {
+      "h2": "How to install",
+      "p": "You only do this once. If you get stuck, see <a href=\"help.html\">Troubleshooting</a>.",
+      "steps": [
+        { "h": "Install on the PC", "where": "PC", "p": "Run the installer. If a 'Windows protected your PC' window appears, click <b>More info → Run anyway</b>. It appears because the program is not code-signed yet." },
+        { "h": "Allow 'Private networks' in the firewall", "where": "PC", "p": "On first run, Windows Firewall asks about network access. Check <b>Private networks</b> and allow it. Otherwise the phone cannot find the PC." },
+        { "h": "Get the phone app", "where": "Phone", "p": "Open the address shown on the PC app's <b>Connection</b> screen (<span class=\"path\">http://PC-address:47800/app.apk</span>) in the phone's browser, or tap 'Download APK' above. If the browser asks about installing unknown apps, allow it for that browser." },
+        { "h": "If Play Protect blocks it", "where": "Phone", "p": "If a window such as 'Harmful app blocked' appears, Google has blocked it because the app reads notifications and uses SMS permissions.", "items": ["Play Store → profile icon at the top right → Play Protect → gear icon → turn off 'Scan apps with Play Protect' for a moment", "Open the downloaded APK again and install it", "After installing, turn app scanning back on (Deskhook keeps working after you turn it back on)"] },
+        { "h": "Pair with the PC", "where": "Phone + PC", "p": "In Deskhook on the phone, tap <b>Find PCs</b>, choose the PC, and enter the 6-digit <b>connection code</b> shown on the PC screen. If the PC is not found, enter its address in <b>Add by IP</b> (shown on the PC's Connection screen)." },
+        { "h": "Allow permissions", "where": "Phone", "p": "In the phone app's permission list, tap 'Allow' for what you need.", "items": ["<b>Notification access</b>: shows phone notifications on the PC", "<b>Send SMS · Read SMS · Read contacts</b>: send texts from the PC and see earlier conversations and names", "<b>Battery optimization exemption</b>: the connection drops less often while the screen is off", "If 'Allow' is grayed out, 'restricted settings' is the cause. <a href=\"help.html#restricted\">Here is how to fix it</a>"] },
+        { "h": "Add the 'Clipboard to PC' tile", "where": "Phone", "p": "Tap <b>Add</b> at the bottom of the permission list to add a tile to Quick Settings. Tap this tile to send text or pictures you copied on the phone to the PC." }
+      ],
+      "after": "<b>That's it.</b> Copy some text on the PC with Ctrl+C and paste it on the phone, then send yourself a text from the PC messages screen. If both work, the setup is complete."
+    },
+    "auto": { "h": "Automatic updates", "p": "The PC app checks for a new version when it starts and once a day, shows what's new and asks you. A downloaded file replaces the old one only after it passes the size, SHA-256 and self-test checks. For the phone app, an 'Install version' button appears on the phone once the PC has the new version." },
+    "req": { "h": "Requirements", "items": ["Windows 10 · 11 (64-bit)", "A phone with Android 10 or later", "The phone and the PC on the same Wi-Fi (router)", "PC ports 47800 (TCP) and 47801 (UDP) open in the firewall (done automatically when you allow private networks)"] },
+    "folder": { "h": "Where received files go", "p": "On the PC, <span class=\"path\">Downloads\\Deskhook Received</span>. On the phone, <span class=\"path\">Download/Deskhook</span>. You can change the PC folder on the Files screen (the program folder cannot be chosen)." },
+    "hash": { "h": "Check the downloaded file", "p": "Run <code>Get-FileHash filename</code> in PowerShell and check that the result matches the SHA-256 value above." },
+    "remove": { "h": "Uninstall", "p": "PC: uninstall Deskhook from Settings › Apps. Received files are not deleted. Phone: touch and hold the app icon and uninstall. If you reinstall, you need to pair and allow permissions again from the start." },
+    "trouble": { "h": "Having trouble?", "p": "Common sticking points with installing, connecting, permissions, messages and the clipboard, and how to fix them, are collected in <a href=\"help.html\">Troubleshooting</a>." }
+  },
+  "help": {
+    "title": "Deskhook troubleshooting: install, connection, permissions, messages, clipboard",
+    "description": "Where people get stuck installing and using Deskhook, and how to fix it. Play Protect, restricted settings, SMS permission, firewall, clipboard and updates.",
+    "h1": "Troubleshooting",
+    "lead": "Problems we actually ran into while installing and using Deskhook, sorted by symptom. Click a title to see how to fix it.",
+    "navAria": "Troubleshooting categories",
+    "contact": "For problems not listed here, let us know through <a href=\"https://github.com/wind2sp/deskhook/issues\" rel=\"noopener\">GitHub Issues</a> or at wind2sp@9rowpar.com. Including your phone model, Android version, PC and phone app versions, and the exact message on screen helps us find the cause quickly.",
+    "groups": [
+      {
+        "id": "install", "h": "Installing", "p": "When installing on the PC and phone for the first time",
+        "items": [
+          { "id": "smartscreen", "q": "A 'Windows protected your PC' window appears on the PC", "a": "<p>Windows SmartScreen shows this window because the program is not code-signed yet. Click <b>More info → Run anyway</b> to install.</p><p class=\"why\">If you want to make sure the download is genuine, compare it with the SHA-256 value on the download page.</p>" },
+          { "id": "playprotect", "q": "The phone says 'Blocked by Play Protect' or 'Harmful app'", "a": "<p>Google Play Protect blocks installing apps downloaded in a browser if they use permissions such as notification access or SMS. Deskhook needs both, so it gets caught.</p><ol><li>Play Store app → profile icon at the top right → <b>Play Protect</b> → gear icon at the top right</li><li>Turn off <b>Scan apps with Play Protect</b> for a moment</li><li>Open the downloaded APK again and install it</li><li>After installing, turn app scanning back on</li></ol><p class=\"why\">After you turn it back on, the installed Deskhook keeps working. If a warning appears once more during a later scan, choose to keep the app.</p>" },
+          { "id": "unknown", "q": "It says the app cannot be installed because it is from an unknown source", "a": "<p>The browser you opened the APK with (Samsung Internet, Chrome and so on) must be allowed to install apps. Tap <b>Settings</b> in the window, turn on 'Allow from this source', go back and install again.</p>" },
+          { "id": "autoblock", "q": "On a Samsung phone, installing or updating fails silently", "a": "<p>When Samsung's <b>Auto Blocker</b> is on, it blocks installs from browsers and other apps.</p><ol><li>Settings → Security and privacy → turn off <b>Auto Blocker</b> for a moment</li><li>Install the APK again</li><li>When done, you can turn Auto Blocker back on</li></ol>" }
+        ]
+      },
+      {
+        "id": "connect", "h": "Connecting", "p": "When the phone cannot find the PC or the connection often drops",
+        "items": [
+          { "id": "notfound", "q": "The PC does not appear when I tap 'Find PCs' on the phone", "a": "<ol><li>Check that the phone and the PC are on the <b>same Wi-Fi</b> (the same router). If the phone is on mobile data or another Wi-Fi, it cannot find the PC.</li><li>Check that Deskhook is running on the PC (icon in the notification area of the taskbar).</li><li>Check that <b>Private networks</b> is allowed for Deskhook in Windows Firewall. If you clicked 'Cancel' the first time, go to Windows Security → Firewall &amp; network protection → Allow an app through firewall and check Deskhook.</li><li>If the PC's network is set to 'Public', allowing private networks does not apply. Change it to <b>Private network</b> in Settings → Network &amp; internet → Wi-Fi properties.</li><li>If it still does not work, enter the PC's address in <b>Add by IP</b> on the phone. The address is shown on the PC app's Connection screen.</li></ol><p class=\"why\">Guest Wi-Fi and office Wi-Fi sometimes block devices from talking to each other (AP isolation). Deskhook cannot be used there.</p>" },
+          { "id": "code", "q": "It says the connection code is wrong or locked", "a": "<p>The code is the number shown on the PC app's Connection screen. It changes after 5 minutes or after one pairing, so enter the code currently shown on the PC screen. After 5 wrong tries it is locked for 1 minute, so wait and try again.</p>" },
+          { "id": "drop", "q": "The connection drops when the screen turns off", "a": "<p>The phone stops apps running in the background to save battery. Allow <b>Battery optimization exemption</b> in the permission list of Deskhook on the phone. On Samsung phones, also check in Settings → Battery → Background usage limits that Deskhook is not in 'Sleeping apps'.</p>" }
+        ]
+      },
+      {
+        "id": "perm", "h": "Permissions and messages", "p": "When 'Allow' cannot be tapped or messages are not sent",
+        "items": [
+          { "id": "restricted", "q": "'Allow' for 'Send SMS' or 'Notification access' is grayed out", "a": "<p>Since Android 13, sensitive permissions such as SMS and notification access are locked as <b>restricted settings</b> for apps installed from a browser. The app cannot unlock them. You need to unlock them once on the phone yourself.</p><ol><li>Tap 'Allow' once in Deskhook on the phone (this makes the next menu appear).</li><li>On Samsung phones, go to Settings → Security and privacy → turn off <b>Auto Blocker</b> for a moment. While it is on, the next menu does not appear.</li><li>Settings → Apps → <b>Deskhook</b> (first screen of App info) → <b>⋮</b> at the top right → <b>Allow restricted settings</b> → confirm with your fingerprint or PIN</li><li>On the same screen, Permissions → SMS → Allow. Turn on notification access the same way.</li><li>You can turn Auto Blocker back on.</li></ol><p class=\"why\">This menu does not appear during a call.</p>" },
+          { "id": "adb", "q": "The 'Allow restricted settings' menu does not appear at all", "a": "<p>On some recent Android versions this menu may not appear (we ran into this on a Galaxy with Android 17). In that case you can unlock it from the PC with <b>Wireless debugging</b>. The PC needs Android SDK Platform-Tools (adb).</p><ol><li>Phone: Settings → About phone → Software information → tap <b>Build number 7 times</b> to turn on Developer options</li><li>Settings → Developer options → turn on <b>Wireless debugging</b> → 'Pair device with pairing code'</li><li>On the PC, connect with the address and code shown on the phone:</li></ol><pre class=\"code small\" translate=\"no\">adb pair PHONE_IP:PAIRING_PORT      <span class=\"dim\"># enter the 6-digit pairing code</span>\nadb connect PHONE_IP:CONNECT_PORT\nadb shell appops set com.ninerow.deskhook ACCESS_RESTRICTED_SETTINGS allow\nadb shell pm grant com.ninerow.deskhook android.permission.SEND_SMS\nadb shell pm grant com.ninerow.deskhook android.permission.READ_SMS\nadb shell pm grant com.ninerow.deskhook android.permission.READ_CONTACTS</pre><p>Then turn on notification access in Deskhook on the phone with 'Notification access → Open settings'. When done, turn off Wireless debugging and Developer options.</p>" },
+          { "id": "smsfail", "q": "A message sent from the PC shows 'Failed'", "a": "<p>Since 0.1.5, the reason is shown under the message bubble.</p><ul><li><b>\"Send SMS\" is off on the phone</b>: allow Send SMS in Deskhook on the phone. If it cannot be tapped, unlock <a href=\"#restricted\">restricted settings</a> first.</li><li><b>The phone has no mobile service · The phone is in airplane mode</b>: check the phone's signal and airplane mode.</li><li><b>The carrier did not accept the message</b>: check the recipient's number and your plan.</li><li><b>The phone did not report a result within 90 seconds</b>: check that the phone and the PC are on the same Wi-Fi.</li></ul><p>After fixing it, you can send the failed message with 'Send again'.</p>" },
+          { "id": "history", "q": "Earlier messages or contact names do not appear", "a": "<p>Allow <b>Read SMS</b> and <b>Read contacts</b> in Deskhook on the phone, and recent conversations from the phone's inbox and names appear on the PC.</p><ul><li>By default, 30 days are shown (you can change this in the PC settings).</li><li>Short company numbers are not in your contacts, so they appear as numbers. If the message names the sender, such as [courier] or [card company], that is shown as the name.</li><li>RCS chat messages are not stored in the phone's SMS inbox, so only those received as notifications are shown.</li></ul>" },
+          { "id": "notifs", "q": "Phone notifications do not reach the PC", "a": "<p>Check that <b>Notification access</b> shows 'Allowed' in Deskhook on the phone. If it is off, tap 'Open settings' and turn on Deskhook. If it is grayed out, unlock <a href=\"#restricted\">restricted settings</a> first. If notifications stop after restarting the phone, turn notification access off and on again.</p>" }
+        ]
+      },
+      {
+        "id": "clip", "h": "Clipboard", "p": "When copied text or pictures do not come across",
+        "items": [
+          { "id": "phone2pc", "q": "What I copy on the phone does not go to the PC automatically", "a": "<p>This is expected. Since Android 10, apps running in the background cannot read the clipboard. After copying on the phone, tap one of these once.</p><ul><li>The <b>Clipboard to PC</b> tile in Quick Settings (add it with 'Add' at the bottom of the permission list in Deskhook on the phone)</li><li>Expand the Deskhook ongoing notification at the top of the phone and tap the <b>Clipboard to PC</b> button</li><li>Touch and hold text or a picture, then <b>Share → Send to PC</b></li></ul><p class=\"why\">What you copy on the PC reaches the phone without tapping anything.</p>" },
+          { "id": "pc2phone", "q": "I copied on the PC, but cannot paste on the phone", "a": "<ol><li>On the PC app's Clipboard screen, check that 'Share clipboard' and 'Include this PC' are on.</li><li>If a <b>'Copied on …'</b> notification appeared on the phone, tap it. This works even when the device blocks writing to the clipboard in the background.</li><li>Text that a password manager marks as sensitive is deliberately not sent.</li></ol>" },
+          { "id": "image", "q": "Does the clipboard work with pictures?", "a": "<p>Yes, since 0.1.6. When you copy a picture on the PC, it goes to the phone clipboard. When you copy a picture on the phone and tap the tile, you can paste it on the PC with Ctrl+V. Pictures sent from the phone are also kept in the received files folder on the PC. Pictures over 30 MB are not sent.</p><p class=\"why\">Pictures go only between the phone and the PC you are using. They are not passed on to other PCs.</p>" }
+        ]
+      },
+      {
+        "id": "files", "h": "Files", "p": "When looking for received files",
+        "items": [
+          { "id": "where", "q": "Where are received files?", "a": "<p>On the PC, <span class=\"path\">Downloads\\Deskhook Received</span>. On the phone, <span class=\"path\">Download/Deskhook</span>. On the PC, you can open the folder directly from the Files screen.</p>" },
+          { "id": "appfolder", "q": "Received files are mixed in with the program folder", "a": "<p>If you extracted the zip version to 'Downloads\\Deskhook', earlier versions (up to 0.1.5) saved received files in the same folder as the program files. Since 0.1.6, if the receive folder overlaps the program folder, Deskhook changes it to 'Downloads\\Deskhook Received' and tells you. Files already received stay where they are, so move them yourself.</p>" }
+        ]
+      },
+      {
+        "id": "update", "h": "Updates", "p": "When the app does not update to the new version",
+        "items": [
+          { "id": "pcupdate", "q": "The PC app does not update from 0.1.1 or 0.1.2", "a": "<p>These two versions had a bug that stopped at the last step of updating (fixed in 0.1.3). Download and install the <a href=\"download.html\">new installer</a> yourself once. Your settings and paired phone are kept, and updates are automatic after that.</p>" },
+          { "id": "phoneupdate", "q": "The phone app update ends with 'App not installed'", "a": "<p>Do not uninstall the app. Install over the current app instead. If you uninstall it, you need to pair, allow permissions and unlock restricted settings again from the start.</p><ol><li>On Samsung phones, turn off <b>Auto Blocker</b> for a moment</li><li>If Deskhook on the phone asks you to allow Deskhook to install apps, allow it</li><li>Open <span class=\"path\">http://PC-address:47800/app.apk</span> in the phone's browser, download it and tap 'Update'</li></ol>" },
+          { "id": "nobutton", "q": "The 'Install version' button does not appear on the phone", "a": "<p>The phone app gets new versions from the connected PC. First update the PC app to the latest version (right-click the Deskhook icon in the notification area → Check for updates), then check that the phone is connected to that PC.</p>" }
+        ]
+      }
+    ]
+  }
+}
