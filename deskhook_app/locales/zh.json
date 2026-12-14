@@ -8,7 +8,7 @@
   "clip.copy": "再次复制到这台电脑",
   "clip.from": "来自 {who} · {time}",
   "clip.from_phone": "手机",
-  "clip.hint": "在一处复制，手机和组内电脑都会同步复制。在手机上请使用分享菜单或通知中的“剪贴板到电脑”。",
+  "clip.hint": "在一处复制，手机和一起使用的电脑也会同时复制，图片也可以。手机上复制的内容，请点快捷设置里的“剪贴板发到电脑”或通知里的按钮发送。",
   "clip.latest": "最近共享的内容",
   "clip.share_group": "共享剪贴板",
   "clip.share_here": "这台电脑也参与共享",
@@ -184,5 +184,9 @@
   "sms.err.radio_off": "手机处于飞行模式。",
   "sms.err.timeout": "手机在 90 秒内没有返回结果。",
   "sms.err.generic_failure": "运营商未接受该短信。请检查号码。",
-  "sms.err.other": "发送失败原因：{code}"
+  "sms.err.other": "发送失败原因：{code}",
+  "files.folder_moved": "为避免接收的文件与程序文件混在一起，保存位置已改为：{path}",
+  "files.folder_is_app": "这是 Deskhook 程序所在的文件夹。接收的文件会与程序文件混在一起，请选择其他文件夹。",
+  "clip.image_from_phone": "手机上复制的图片已放进这台电脑的剪贴板，按 Ctrl+V 即可粘贴。",
+  "clip.image_too_big": "超过 30 MB 的图片无法发到手机。"
 }

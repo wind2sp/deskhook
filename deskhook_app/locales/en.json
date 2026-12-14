@@ -8,7 +8,7 @@
   "clip.copy": "Copy to this PC again",
   "clip.from": "From {who} · {time}",
   "clip.from_phone": "phone",
-  "clip.hint": "Copy on one device and it's copied to the phone and every PC in the group. On the phone, use Share or \"Clipboard to PC\" in the notification.",
+  "clip.hint": "Copy in one place and it's copied on the phone and the PCs that share with it, pictures too. On the phone, tap the 'Clipboard to PC' Quick Settings tile or the notification button to send what you copied.",
   "clip.latest": "Last shared text",
   "clip.share_group": "Share clipboard",
   "clip.share_here": "Include this PC",
@@ -184,5 +184,9 @@
   "sms.err.radio_off": "The phone is in airplane mode.",
   "sms.err.timeout": "The phone did not report a result within 90 seconds.",
   "sms.err.generic_failure": "The carrier did not accept the message. Check the number.",
-  "sms.err.other": "Reason: {code}"
+  "sms.err.other": "Reason: {code}",
+  "files.folder_moved": "To keep received files apart from the program files, Deskhook now saves them to: {path}",
+  "files.folder_is_app": "This folder holds the Deskhook program. Received files would mix with the program files, so please choose another folder.",
+  "clip.image_from_phone": "The picture copied on your phone is on this PC's clipboard. Press Ctrl+V to paste.",
+  "clip.image_too_big": "Pictures over 30 MB can't be sent to the phone."
 }

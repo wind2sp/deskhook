@@ -85,6 +85,32 @@ object Transfer {
         Notify.fileReceived(ctx, name, pc.name, if (ok) uri else null, ok)
     }
 
+    /**
+     * PC에서 복사한 사진: file_offer{clip:true}. 다운로드 폴더가 아니라 앱 폴더(files/clip)에 받아
+     * 폰 클립보드에 넣는다. 예전 것은 최근 3장만 남긴다(클립보드에 아직 남아 있을 수 있어서).
+     */
+    fun downloadClip(ctx: Context, pc: PcInfo, offer: JSONObject) {
+        val fid = offer.optString("id")
+        if (fid.isEmpty() || offer.optLong("size", 0) > Hub.CLIP_IMAGE_MAX) return
+        val ext = safeName(offer.optString("name")).substringAfterLast('.', "png").lowercase()
+        val dir = ClipProvider.dir(ctx)
+        val f = java.io.File(dir, "pc-${System.currentTimeMillis()}.$ext")
+        try {
+            val url = (pc.baseUrl() + "/files/").toHttpUrl().newBuilder()
+                .addPathSegment(fid).addQueryParameter("token", pc.token).build()
+            Net.bulk.newCall(Request.Builder().url(url).get().build()).execute().use { r ->
+                if (!r.isSuccessful) throw java.io.IOException("http ${r.code}")
+                f.outputStream().use { out -> r.body!!.byteStream().use { it.copyTo(out, 256 * 1024) } }
+            }
+        } catch (e: Exception) {
+            f.delete()
+            android.util.Log.w("Deskhook", "clip image download failed", e)
+            return
+        }
+        dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(3)?.forEach { it.delete() }
+        Hub.setPhoneClipImage(f, pc.name)
+    }
+
     // ================================================================ 폰 → PC
     class Item(val uri: Uri, val name: String, val size: Long)
 
@@ -129,13 +155,14 @@ object Transfer {
     }
 
     /** POST /upload?token=&name=&id= 로 PC 하나에 보낸다. 성공하면 파일 기록을 남긴다. */
-    fun upload(ctx: Context, pc: PcInfo, item: Item, onBytes: (Long) -> Unit = {}): Boolean {
+    fun upload(ctx: Context, pc: PcInfo, item: Item, onBytes: (Long) -> Unit = {}, clip: Boolean = false): Boolean {
         val fid = UUID.randomUUID().toString().replace("-", "").take(16)
         return try {
             val url = (pc.baseUrl() + "/upload").toHttpUrl().newBuilder()
                 .addQueryParameter("token", pc.token)
                 .addQueryParameter("name", item.name)
                 .addQueryParameter("id", fid)
+                .apply { if (clip) addQueryParameter("clip", "1") }   // PC가 받은 사진을 클립보드에 넣는다
                 .build()
             val ok = Net.bulk.newCall(Request.Builder().url(url).post(StreamBody(ctx, item, onBytes)).build())
                 .execute().use { r ->

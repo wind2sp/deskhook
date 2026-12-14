@@ -8,7 +8,7 @@
   "clip.copy": "이 PC에 다시 복사",
   "clip.from": "{who}에서 · {time}",
   "clip.from_phone": "폰",
-  "clip.hint": "한 곳에서 복사하면 폰과 함께 쓰는 PC에 같이 복사돼요. 폰에서는 공유 메뉴나 알림의 'PC로 클립보드'를 쓰세요.",
+  "clip.hint": "한 곳에서 복사하면 폰과 함께 쓰는 PC에 같이 복사돼요. 사진도 돼요. 폰에서 복사한 것은 빠른 설정의 'PC로 클립보드' 타일이나 알림 버튼을 눌러 보내요.",
   "clip.latest": "마지막으로 함께 쓴 내용",
   "clip.share_group": "클립보드 함께 쓰기",
   "clip.share_here": "이 PC도 함께 쓰기",
@@ -184,5 +184,9 @@
   "sms.err.radio_off": "폰이 비행기 모드예요.",
   "sms.err.timeout": "폰이 90초 안에 결과를 알려 주지 않았어요.",
   "sms.err.generic_failure": "통신사가 문자를 받지 않았어요. 번호를 확인해 주세요.",
-  "sms.err.other": "보내지 못한 이유: {code}"
+  "sms.err.other": "보내지 못한 이유: {code}",
+  "files.folder_moved": "받은 파일이 프로그램 파일과 섞이지 않게 받는 폴더를 바꿨어요: {path}",
+  "files.folder_is_app": "Deskhook 프로그램이 들어 있는 폴더예요. 받은 파일이 프로그램 파일과 섞이니 다른 폴더를 골라 주세요.",
+  "clip.image_from_phone": "폰에서 복사한 사진을 이 PC 클립보드에 넣었어요. Ctrl+V로 붙여넣을 수 있어요.",
+  "clip.image_too_big": "30MB가 넘는 사진은 폰으로 보낼 수 없어요."
 }

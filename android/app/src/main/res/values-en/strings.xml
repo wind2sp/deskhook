@@ -103,4 +103,10 @@
     <string name="perm_tile">Clipboard to PC tile</string>
     <string name="perm_tile_hint">Send what you copied on the phone from Quick Settings</string>
     <string name="add_tile">Add</string>
+    <string name="clip_image_sending">Sending the picture to your PC</string>
+    <string name="clip_image_sent">Picture sent. You can paste it on your PC</string>
+    <string name="clip_image_failed">Couldn\'t send the picture to your PC</string>
+    <string name="clip_image_too_big">Pictures over 30 MB can\'t be sent</string>
+    <string name="clip_image_from_pc_title">Picture copied on %1$s</string>
+    <string name="clip_image_from_pc_text">You can paste it on your phone. If not, tap here</string>
 </resources>

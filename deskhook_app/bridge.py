@@ -191,13 +191,17 @@ class Bridge:
         sid = uuid.uuid4().hex[:8]
         return sid if self.send({"t": "sms_send", "id": sid, "to": to, "body": body}) else None
 
-    def offer_file(self, path) -> str | None:
+    def offer_file(self, path, clip: bool = False) -> str | None:
+        """폰에 파일을 내놓는다. clip=True면 폰이 받아 클립보드에 넣는 사진(다운로드 폴더에 남기지 않음)."""
         p = Path(path)
         if not p.is_file():
             return None
         fid = uuid.uuid4().hex
         self.offers[fid] = p
-        ok = self.send({"t": "file_offer", "id": fid, "name": p.name, "size": p.stat().st_size})
+        m = {"t": "file_offer", "id": fid, "name": p.name, "size": p.stat().st_size}
+        if clip:
+            m["clip"] = True
+        ok = self.send(m)
         return fid if ok else None
 
     def forget_device(self, token: str):
@@ -304,7 +308,9 @@ class Bridge:
         except BaseException:
             part.unlink(missing_ok=True)
             raise
-        self.on_event("file_received", {"path": str(dest), "size": got})
+        # clip=1: 폰에서 복사한 사진(타일·알림 버튼) → 화면이 이 PC 클립보드에 넣는다
+        kind = "clip_image" if request.query.get("clip") == "1" else "file_received"
+        self.on_event(kind, {"path": str(dest), "size": got})
         return web.json_response({"ok": True, "name": dest.name, "size": got})
 
     async def h_file(self, request):

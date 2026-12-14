@@ -105,4 +105,10 @@
     <string name="perm_tile">PC로 클립보드 타일</string>
     <string name="perm_tile_hint">폰에서 복사한 글을 빠른 설정에서 눌러 PC로 보내요</string>
     <string name="add_tile">추가</string>
+    <string name="clip_image_sending">사진을 PC로 보내요</string>
+    <string name="clip_image_sent">PC로 사진을 보냈어요. PC에서 붙여넣을 수 있어요</string>
+    <string name="clip_image_failed">사진을 PC로 보내지 못했어요</string>
+    <string name="clip_image_too_big">30MB가 넘는 사진은 보낼 수 없어요</string>
+    <string name="clip_image_from_pc_title">%1$s에서 사진을 복사함</string>
+    <string name="clip_image_from_pc_text">폰에서 붙여넣을 수 있어요. 안 되면 눌러 주세요</string>
 </resources>

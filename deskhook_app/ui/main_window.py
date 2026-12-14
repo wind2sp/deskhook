@@ -12,13 +12,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QStringListModel, QPoint, QPointF, QRectF, Qt, QTimer, QUrl
 from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QCompleter, QFileDialog, QFrame, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QSplitter, QBoxLayout, QButtonGroup, QCheckBox, QCompleter, QFileDialog, QFrame, QHBoxLayout, QLabel,
                                QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QVBoxLayout, QWidget)
 
 from .. import __version__, i18n
 from ..bridge import PORT, lan_ips_ranked, primary_ip
-from ..common import HOMEPAGE, REPO, human_size, open_folder, resource
+from ..common import HOMEPAGE, REPO, human_size, open_folder, overlaps_app, resource
 from ..i18n import tr
 from ..state import norm_num
 from . import art, icons, theme
@@ -482,6 +482,11 @@ class MainWindow(QMainWindow):
         m.addAction(tr("tray.quit"), self.app.quit_app)
         return m
 
+    def _split_done(self):
+        """문자 목록 폭을 바꾼 뒤: 폭을 남기고, 말풍선 최대 폭을 새 대화 폭에 맞춰 다시 그린다."""
+        self._set_cfg("sms_list_w", self.sms_split.sizes()[0])
+        self._fill_sms()
+
     def _set_cfg(self, k, v):
         self.cfg[k] = v
         self.cfg.save()
@@ -602,9 +607,16 @@ class MainWindow(QMainWindow):
         bh = QHBoxLayout(board)
         bh.setContentsMargins(0, 0, 0, 0)
         bh.setSpacing(0)
+        # 목록과 대화 사이 경계를 끌어 목록 폭을 바꾼다(폭은 설정에 남긴다)
+        split = QSplitter(Qt.Horizontal)
+        split.setObjectName("smssplit")
+        split.setHandleWidth(5)
+        split.setChildrenCollapsible(False)
+        self.sms_split = split
         tl = QFrame()
         tl.setObjectName("threads")
-        tl.setFixedWidth(220)
+        tl.setMinimumWidth(180)
+        tl.setMaximumWidth(520)
         tv = QVBoxLayout(tl)
         tv.setContentsMargins(0, 0, 0, 0)
         tv.setSpacing(0)
@@ -629,7 +641,7 @@ class MainWindow(QMainWindow):
         tv.addWidget(fw)
         tv.addWidget(self.thread_scroll)
         self.thread_group = QButtonGroup(self)
-        bh.addWidget(tl)
+        split.addWidget(tl)
         view = QWidget()
         vv = QVBoxLayout(view)
         vv.setContentsMargins(0, 0, 0, 0)
@@ -682,7 +694,15 @@ class MainWindow(QMainWindow):
         self.sms_len = label(tr("sms.chars", n=0), "faintcap")
         cv.addLayout(_hbox(self.sms_len, None, label(tr("sms.enter_hint"), "faintcap")))
         vv.addWidget(comp)
-        bh.addWidget(view, 1)
+        view.setMinimumWidth(320)
+        split.addWidget(view)
+        split.setStretchFactor(0, 0)
+        split.setStretchFactor(1, 1)
+        w0 = int(self.cfg.get("sms_list_w") or 240)
+        split.setSizes([w0, 900])
+        self._split_save = QTimer(self, singleShot=True, interval=300, timeout=self._split_done)
+        split.splitterMoved.connect(lambda *_: self._split_save.start())
+        bh.addWidget(split, 1)
         self.sms_stack.addWidget(board)
         p.v.addWidget(self.sms_stack, 1)
         return p
@@ -881,10 +901,6 @@ class MainWindow(QMainWindow):
         mw = QWidget()
         mw.setLayout(meta)
         col.addWidget(mw, 0, Qt.AlignRight if out else Qt.AlignLeft)
-        if why_txt:
-            wl = label(why_txt, "caption")      # 줄바꿈 라벨은 좁게 잡혀 잘려서 한 줄로
-            wl.setToolTip(why_txt)
-            col.addWidget(wl, 0, Qt.AlignRight)
         if out:
             row.addStretch(1)
             row.addLayout(col)
@@ -892,6 +908,11 @@ class MainWindow(QMainWindow):
             row.addLayout(col)
             row.addStretch(1)
         v.addLayout(row)
+        if why_txt:
+            # 대화 폭 전체를 받아 줄을 바꾼다(정렬 칸에 넣으면 좁게 잡혀 잘리고, 한 줄이면 대화 폭을 붙잡는다)
+            wl = label(why_txt, "caption", True)
+            wl.setAlignment(Qt.AlignRight)
+            v.addWidget(wl)
         return w
 
     def _fill_sms(self):
@@ -1015,6 +1036,9 @@ class MainWindow(QMainWindow):
 
     def _change_folder(self):
         d = QFileDialog.getExistingDirectory(self, tr("files.change_folder"), self.cfg["download_dir"])
+        if d and overlaps_app(d):
+            notice(self, "warning", tr("files.folder_is_app"))
+            return
         if d:
             self._set_cfg("download_dir", d)
             self.refresh()
@@ -1314,6 +1338,8 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        if hasattr(self, "_split_save"):
+            self._split_save.start()      # 창 폭이 바뀌어도 말풍선 폭을 다시 맞춘다
         if hasattr(self, "pair_lay"):
             wide = self.width() - 208 - 64 >= 640
             self.pair_lay.setDirection(QBoxLayout.LeftToRight if wide else QBoxLayout.TopToBottom)

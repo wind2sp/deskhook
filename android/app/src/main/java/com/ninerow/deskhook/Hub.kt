@@ -217,7 +217,9 @@ object Hub : PcLink.Events {
             "clip" -> onPcClip(pcId, msg)
             "notif_dismiss" -> onNotifDismiss(msg.optString("key"))
             "sms_send" -> onSmsSend(pcId, msg)
-            "file_offer" -> Store.pc(pcId)?.let { pc -> io.execute { Transfer.download(app, pc, msg) } }
+            "file_offer" -> Store.pc(pcId)?.let { pc ->
+                io.execute { if (msg.optBoolean("clip")) Transfer.downloadClip(app, pc, msg) else Transfer.download(app, pc, msg) }
+            }
             "settings_set" -> {
                 val (s, ver) = Store.applySettings(msg.optJSONObject("settings"))
                 broadcast(Proto.msg("settings", "settings" to s, "ver" to ver))
@@ -235,7 +237,63 @@ object Hub : PcLink.Events {
     }
 
     // ================================================================ 클립보드
-    enum class ClipResult { SENT, NO_PC, SAME, TOO_LONG, EMPTY, OFF }
+    enum class ClipResult { SENT, NO_PC, SAME, TOO_LONG, EMPTY, OFF, IMAGE_SENDING, IMAGE_TOO_BIG, IMAGE_FAILED }
+
+    /** 클립보드 사진 한 장의 최대 크기. */
+    const val CLIP_IMAGE_MAX = 30L * 1024 * 1024
+
+    /** 마지막으로 PC에서 받아 폰 클립보드에 넣은 사진(타일로 다시 PC에 되돌려 보내지 않게). */
+    @Volatile
+    private var lastPcImage = ""
+
+    fun isFromPc(uri: android.net.Uri?): Boolean = uri != null && uri.toString() == lastPcImage
+
+    /**
+     * 폰에서 복사한 사진(앱 폴더에 복사해 둔 파일 f)을 지금 쓰는 PC로 — 정해지지 않았으면 연결된 모든 PC로.
+     * PC는 받은 사진을 자기 클립보드에 넣는다(POST /upload?clip=1). 다 보내면 f를 지운다.
+     */
+    fun sendClipImage(f: java.io.File): ClipResult {
+        if (!Store.settings().optBoolean("clip_share", true)) { f.delete(); return ClipResult.OFF }
+        val online = onlineIds()
+        if (online.isEmpty()) { f.delete(); return ClipResult.NO_PC }
+        val active = Store.pc(activePc)?.takeIf { it.id in online }
+        val targets = if (active != null) listOf(active) else online.mapNotNull { Store.pc(it) }
+        io.execute {
+            val item = Transfer.Item(android.net.Uri.fromFile(f), f.name, f.length())
+            var ok = 0
+            for (pc in targets) if (Transfer.upload(app, pc, item, clip = true)) ok++
+            f.delete()
+            main.post {
+                android.widget.Toast.makeText(app,
+                    if (ok > 0) R.string.clip_image_sent else R.string.clip_image_failed,
+                    android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        return ClipResult.IMAGE_SENDING
+    }
+
+    /** PC에서 복사한 사진(files/clip/ 안의 파일)을 폰 클립보드에. 뒤에 있어도 쓰기는 된다. */
+    fun setPhoneClipImage(f: java.io.File, pcName: String) {
+        val uri = ClipProvider.uriFor(app, f)
+        main.post {
+            val st = android.app.ActivityManager.RunningAppProcessInfo()
+            android.app.ActivityManager.getMyMemoryState(st)
+            val front = st.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+            putImageClip(app, uri)
+            if (!front) Notify.pcClipImage(app, pcName, uri)
+        }
+    }
+
+    fun putImageClip(ctx: Context, uri: android.net.Uri): Boolean = try {
+        val clip = ClipData(app.getString(R.string.app_name), arrayOf(ClipProvider.mimeOf(uri.lastPathSegment ?: "")),
+            ClipData.Item(uri))
+        ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+        lastPcImage = uri.toString()
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("Deskhook", "image clip failed", e)
+        false
+    }
 
     /** 폰에서 복사한 글자(ClipActivity·공유하기)를 모든 PC에. */
     fun sendClipFromPhone(text: String): ClipResult {

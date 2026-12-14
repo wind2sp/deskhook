@@ -52,6 +52,13 @@
             </intent-filter>
         </activity>
 
+        <!-- PC에서 복사한 사진을 폰 클립보드에 넣기(붙여넣는 앱이 읽게) -->
+        <provider
+            android:name=".ClipProvider"
+            android:authorities="${applicationId}.clip"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <!-- 고정 알림의 「PC로 클립보드」: 투명하게 잠깐 떠서 클립보드를 읽고 닫힘 -->
         <activity
             android:name=".ClipActivity"

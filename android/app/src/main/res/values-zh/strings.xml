@@ -102,4 +102,10 @@
     <string name="perm_tile">“剪贴板发到电脑”快捷开关</string>
     <string name="perm_tile_hint">在快捷设置中一点，把手机上复制的文字发到电脑</string>
     <string name="add_tile">添加</string>
+    <string name="clip_image_sending">正在把图片发到电脑</string>
+    <string name="clip_image_sent">图片已发到电脑，可在电脑上粘贴</string>
+    <string name="clip_image_failed">无法把图片发到电脑</string>
+    <string name="clip_image_too_big">超过 30 MB 的图片无法发送</string>
+    <string name="clip_image_from_pc_title">在 %1$s 上复制了图片</string>
+    <string name="clip_image_from_pc_text">可在手机上粘贴。不行时请点这里</string>
 </resources>

@@ -32,11 +32,42 @@ DEFAULTS = {
     "skip_version": "",
     "pc_id": "",                # 처음 실행 때 만든다 (그룹 안에서 이 PC를 가리킴)
     "devices": {},              # 짝지은 폰 {token: {...}} — 폰은 하나
-    "download_dir": "",         # 비면 내려받기\Deskhook
+    "download_dir": "",         # 비면 내려받기\Deskhook 받은 파일 (언어별 이름)
     "clip_share_this_pc": True, # 이 PC 클립보드를 무리와 함께 쓰기 (PC별 설정)
     "autostart": True,          # Windows 시작 때 트레이로 켜기
     "start_hidden": False,
+    "sms_list_w": 240,          # 문자 화면 대화 목록 폭(끌어서 바꿈)
 }
+
+
+RECV_FOLDER = {"ko": "Deskhook 받은 파일", "en": "Deskhook Received", "ja": "Deskhook 受信ファイル",
+               "zh": "Deskhook 接收文件"}
+
+
+def app_dir() -> Path | None:
+    """빌드한 exe가 있는 폴더(소스로 돌 때는 None)."""
+    return Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else None
+
+
+def default_download_dir(lang: str = "") -> str:
+    if lang not in RECV_FOLDER:
+        from .i18n import system_lang
+        lang = system_lang()
+    return str(Path.home() / "Downloads" / RECV_FOLDER.get(lang, RECV_FOLDER["en"]))
+
+
+def overlaps_app(path, app: Path | None = None) -> bool:
+    """받은 파일이 프로그램 파일과 섞이는 폴더인가: 프로그램 폴더 자신이나 그 안쪽.
+    (zip을 내려받기\\Deskhook에 풀면 예전 기본 받는 폴더와 겹쳤다.)"""
+    app = app or app_dir()
+    if app is None or not path:
+        return False
+    try:
+        p = Path(path).resolve()
+        app = Path(app).resolve()
+    except OSError:
+        return False
+    return p == app or app in p.parents
 
 
 class Config(dict):
@@ -53,8 +84,13 @@ class Config(dict):
             import uuid
             self["pc_id"] = "pc-" + uuid.uuid4().hex[:10]
             self.save()
+        self.download_moved = ""        # 프로그램 폴더와 겹쳐 옮긴 경우, 예전 폴더
         if not self.get("download_dir"):
-            self["download_dir"] = str(Path.home() / "Downloads" / "Deskhook")
+            self["download_dir"] = default_download_dir(self.get("lang") or "")
+        elif overlaps_app(self["download_dir"]):
+            self.download_moved = self["download_dir"]
+            self["download_dir"] = default_download_dir(self.get("lang") or "")
+            self.save()
 
     def save(self):
         try:

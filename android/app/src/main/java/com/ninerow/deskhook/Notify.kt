@@ -96,6 +96,32 @@ object Notify {
         }
     }
 
+    /** PC에서 복사한 사진을 폰 클립보드에 넣었음. 누르면 한 번 더 넣는다(다른 것을 복사한 뒤에도). */
+    fun pcClipImage(ctx: Context, pcName: String, uri: Uri) {
+        val tap = PendingIntent.getActivity(
+            ctx, 2, Intent(ctx, ClipActivity::class.java).setAction(ClipActivity.ACTION_SET)
+                .putExtra(ClipActivity.EXTRA_IMAGE, uri.toString())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = Notification.Builder(ctx, CH_CLIP)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setColor(ctx.getColor(R.color.accent))
+            .setContentTitle(ctx.getString(R.string.clip_image_from_pc_title, pcName))
+            .setContentText(ctx.getString(R.string.clip_image_from_pc_text))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .setTimeoutAfter(10 * 60_000L)
+            .setGroup("pc_clip")
+            .setOnlyAlertOnce(true)
+            .build()
+        try {
+            ctx.getSystemService(NotificationManager::class.java)?.notify(ID_CLIP, n)
+        } catch (e: SecurityException) {
+            // 알림 권한이 없음
+        }
+    }
+
     /** 폰 앱 새 버전: 누르면 연결된 PC에서 받아 설치 화면. */
     fun appUpdate(ctx: Context, version: String, pcName: String) {
         val tap = PendingIntent.getActivity(

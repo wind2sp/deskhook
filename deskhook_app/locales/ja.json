@@ -8,7 +8,7 @@
   "clip.copy": "このPCにもう一度コピー",
   "clip.from": "{who} から · {time}",
   "clip.from_phone": "スマートフォン",
-  "clip.hint": "1か所でコピーすると、スマホとグループのPCにもコピーされます。スマホでは共有メニューか通知の「PCへクリップボード」を使ってください。",
+  "clip.hint": "どこかでコピーすると、スマホと一緒に使うPCにもコピーされます。画像も使えます。スマホでコピーしたものは、クイック設定の「PCへクリップボード」タイルか通知のボタンで送ります。",
   "clip.latest": "最後に共有した内容",
   "clip.share_group": "クリップボードを共有",
   "clip.share_here": "このPCも共有する",
@@ -184,5 +184,9 @@
   "sms.err.radio_off": "スマホが機内モードです。",
   "sms.err.timeout": "スマホから90秒以内に結果が届きませんでした。",
   "sms.err.generic_failure": "通信会社がメッセージを受け付けませんでした。番号を確認してください。",
-  "sms.err.other": "送信できなかった理由: {code}"
+  "sms.err.other": "送信できなかった理由: {code}",
+  "files.folder_moved": "受信したファイルがプログラムのファイルと混ざらないよう、保存先を変更しました: {path}",
+  "files.folder_is_app": "Deskhook のプログラムが入っているフォルダーです。受信ファイルが混ざるため、別のフォルダーを選んでください。",
+  "clip.image_from_phone": "スマホでコピーした画像をこのPCのクリップボードに入れました。Ctrl+Vで貼り付けられます。",
+  "clip.image_too_big": "30MBを超える画像はスマホへ送れません。"
 }

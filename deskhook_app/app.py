@@ -1,18 +1,20 @@
 """앱 전체: 한 번만 켜기, 트레이, 서버(bridge) 연결, 그룹 상태, 클립보드 함께 쓰기, 사용자 활동 알리기, 자동 업데이트."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
+import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
-from PySide6.QtGui import QAction, QGuiApplication
+from PySide6.QtGui import QAction, QGuiApplication, QImage
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget
 
 from . import __version__, i18n
 from .bridge import Bridge
-from .common import APP_ID, Config, resource
+from .common import APP_ID, LOCAL_DIR, Config, resource
 from .i18n import tr
 from .state import GroupState
 from .ui.update_ui import UpdateController
@@ -164,6 +166,8 @@ class DeskhookApp(QObject):
         elif kind == "file_received":
             from pathlib import Path
             self.notify(tr("files.received", name=Path(data.get("path", "")).name))
+        elif kind == "clip_image":
+            self._take_clip_image(data.get("path", ""))
         elif kind == "pair_fail":
             pass
         else:
@@ -214,11 +218,15 @@ class DeskhookApp(QObject):
         if not self.cfg.get("clip_share_this_pc", True) or not self.connected():
             return
         md = QGuiApplication.clipboard().mimeData()
-        if md is None or not md.hasText():
+        if md is None:
             return
         # 비밀번호 관리자 등이 '기록·공유하지 말 것'으로 표시한 클립보드는 보내지 않는다
         if md.hasFormat("ExcludeClipboardContentFromMonitorProcessing") or \
                 md.hasFormat('application/x-qt-windows-mime;value="ExcludeClipboardContentFromMonitorProcessing"'):
+            return
+        if not md.hasText():
+            if md.hasImage():
+                self._send_clip_image(QImage(md.imageData()))
             return
         text = md.text()
         if self.state.local_clip_changed(text):
@@ -226,6 +234,55 @@ class DeskhookApp(QObject):
             if cid:
                 self.state.mark_sent_clip(cid, text)
                 self.refresh()
+
+    # ------------------------------------------------------------ 사진 클립보드
+    CLIP_IMAGE_MAX = 30 * 1024 * 1024
+    _last_img_sig = ""
+    _img_set_at = 0.0
+
+    @staticmethod
+    def _img_sig(img: QImage) -> str:
+        c = img.convertToFormat(QImage.Format_RGB32)
+        return f"{c.width()}x{c.height()}:" + hashlib.sha1(bytes(c.constBits())).hexdigest()
+
+    def _take_clip_image(self, path: str):
+        """폰에서 복사해 보낸 사진: 이 PC 클립보드에 넣는다. 파일은 받은 파일 폴더에도 남는다."""
+        from pathlib import Path
+        img = QImage(path)
+        share = self.cfg.get("clip_share_this_pc", True) and self.state.settings.get("clip_share", True)
+        if img.isNull() or not share:
+            self.notify(tr("files.received", name=Path(path).name))
+            return
+        self._last_img_sig = self._img_sig(img)
+        self._img_set_at = time.monotonic()
+        QGuiApplication.clipboard().setImage(img)
+        self.notify(tr("clip.image_from_phone"))
+
+    def _send_clip_image(self, img: QImage):
+        """이 PC에서 복사한 사진을 폰 클립보드로(폰이 받아 넣는다)."""
+        if img.isNull() or not self.state.settings.get("clip_share", True):
+            return
+        if time.monotonic() - self._img_set_at < 3:      # 방금 폰에서 받아 넣은 것
+            return
+        sig = self._img_sig(img)
+        if sig == self._last_img_sig:
+            return
+        self._last_img_sig = sig
+        d = LOCAL_DIR / "clip"
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            for old in sorted(d.glob("pc-*.png"), key=lambda p: p.stat().st_mtime, reverse=True)[3:]:
+                old.unlink(missing_ok=True)
+            path = d / f"pc-{int(time.time() * 1000)}.png"
+            if not img.save(str(path), "PNG"):
+                return
+            if path.stat().st_size > self.CLIP_IMAGE_MAX:
+                path.unlink(missing_ok=True)
+                self.notify(tr("clip.image_too_big"))
+                return
+        except OSError:
+            return
+        self.bridge.offer_file(path, clip=True)
 
     # ------------------------------------------------------------ 사용자 활동 (지금 쓰는 PC 정하기)
     def _send_presence(self, force: bool = False):
@@ -254,6 +311,8 @@ class DeskhookApp(QObject):
         self.tray.activated.connect(lambda r: self.bring_to_front() if r == QSystemTrayIcon.Trigger else None)
         self.tray.show()
         self.refresh()
+        if getattr(self.cfg, "download_moved", ""):
+            self.notify(tr("files.folder_moved", path=self.cfg["download_dir"]))
 
     def notify(self, msg: str, title: str | None = None):
         if QSystemTrayIcon.supportsMessages():

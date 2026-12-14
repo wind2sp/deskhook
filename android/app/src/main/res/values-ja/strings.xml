@@ -102,4 +102,10 @@
     <string name="perm_tile">「PCへクリップボード」タイル</string>
     <string name="perm_tile_hint">スマホでコピーした文字をクイック設定から PC へ送ります</string>
     <string name="add_tile">追加</string>
+    <string name="clip_image_sending">画像をPCへ送ります</string>
+    <string name="clip_image_sent">画像をPCへ送りました。PCで貼り付けられます</string>
+    <string name="clip_image_failed">画像をPCへ送れませんでした</string>
+    <string name="clip_image_too_big">30MBを超える画像は送れません</string>
+    <string name="clip_image_from_pc_title">%1$sで画像をコピー</string>
+    <string name="clip_image_from_pc_text">スマホで貼り付けられます。できないときはタップ</string>
 </resources>

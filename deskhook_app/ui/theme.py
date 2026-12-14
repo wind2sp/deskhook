@@ -243,6 +243,8 @@ QPushButton#phonecard[kbd="true"] {{ border: 2px solid {ACCENT}; }}
 QFrame#panel {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 6px; }}
 QFrame#codepanel {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 6px; }}
 QFrame#threads {{ background: {PAPER}; border: none; border-right: 1px solid {LINE}; }}
+QSplitter#smssplit::handle {{ background: transparent; }}
+QSplitter#smssplit::handle:hover, QSplitter#smssplit::handle:pressed {{ background: {LINE_HOVER}; }}
 QFrame#threadhead {{ background: {PAPER}; border: none; border-bottom: 1px solid {LINE}; }}
 QFrame#composer {{ background: {PAPER}; border: none; border-top: 1px solid {LINE}; }}
 QPushButton#thread {{ background: transparent; border: none; border-left: 2px solid transparent; border-radius: 0; text-align: left; padding: 0; min-width: 0; }}

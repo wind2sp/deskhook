@@ -94,6 +94,19 @@ def run() -> int:
         assert a.apply("clip", {"id": "pc-b-1", "text": "hi", "origin": "pc-b"}) is None   # 같은 것 다시
         assert a.local_clip_changed("hi") is False                                   # 받은 것을 되돌려 보내지 않음
 
+    def download_folder():
+        import tempfile
+        from pathlib import Path
+        from .common import default_download_dir, overlaps_app
+        with tempfile.TemporaryDirectory() as d:
+            app = Path(d) / "Downloads" / "Deskhook"
+            assert overlaps_app(app, app)                       # zip을 받는 폴더에 푼 경우
+            assert overlaps_app(app / "_internal", app)
+            assert not overlaps_app(app.parent, app)            # 위쪽 폴더는 섞이지 않는다
+            assert not overlaps_app(Path(d) / "Downloads" / "Deskhook 받은 파일", app)
+        assert default_download_dir("ko").endswith("Deskhook 받은 파일")
+        assert default_download_dir("en").endswith("Deskhook Received")
+
     def gui():
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication
@@ -110,6 +123,7 @@ def run() -> int:
     step("assets", assets)
     step("locales", locales)
     step("state", state_logic)
+    step("download_folder", download_folder)
     step("server", server_roundtrip)
     if "--no-gui" not in sys.argv:
         step("gui", gui)
