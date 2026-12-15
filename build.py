@@ -54,6 +54,7 @@ def main():
     cmd += data(HERE / "licenses", "licenses")                                # 함께 배포하는 오픈소스의 라이선스 원문
     apk = HERE / "android" / "dist" / "Deskhook.apk"                       # 폰 앱 (PC가 같은 Wi-Fi로 내려줌)
     if apk.is_file():
+        check_apk_version(apk)
         cmd += data(apk, "android")
     else:
         print("build: no android/dist/Deskhook.apk - building without the phone app")
@@ -78,6 +79,26 @@ def main():
     if r.returncode == 0 and not IS_MAC:
         print(make_windows_zip())
     sys.exit(r.returncode)
+
+
+def check_apk_version(apk: Path) -> None:
+    """PC는 품은 폰 앱을 자기 버전(__version__)으로 알린다(폰 앱 자동 업데이트).
+    APK의 versionName이 다르면 폰이 업데이트를 받아도 계속 '새 버전 있음'이 뜨므로 빌드를 멈춘다."""
+    import re
+    from deskhook_app import __version__
+    gradle = (HERE / "android" / "app" / "build.gradle.kts").read_text("utf-8")
+    m = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
+    if not m or m.group(1) != __version__:
+        sys.exit(f"build: android versionName {m and m.group(1)} != PC {__version__} - 두 앱 버전을 맞추세요")
+    sdk = Path(os.environ.get("ANDROID_HOME") or r"E:\tools\android-sdk")
+    tools = sorted((sdk / "build-tools").glob("*/aapt2.exe")) if (sdk / "build-tools").is_dir() else []
+    if tools:
+        out = subprocess.run([str(tools[-1]), "dump", "badging", str(apk)], capture_output=True, text=True,
+                             creationflags=NOWIN).stdout
+        m = re.search(r"versionName='([^']+)'", out)
+        if not m or m.group(1) != __version__:
+            sys.exit(f"build: {apk.name} versionName {m and m.group(1)} != PC {__version__} - 폰 앱을 다시 빌드하세요")
+        print(f"build: phone app {m.group(1)} matches")
 
 
 def write_version_file() -> Path:
