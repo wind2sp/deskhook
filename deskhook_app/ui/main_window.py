@@ -305,6 +305,8 @@ class MainWindow(QMainWindow):
         self.app = app
         self.cfg = app.cfg
         self.setWindowIcon(app_icon())
+        from .. import taskbar
+        taskbar.apply(int(self.winId()))      # 작업 표시줄이 기본 창 아이콘을 보이지 않게
         self.resize(980, 660)
         self.setMinimumSize(780, 540)
         self.setAcceptDrops(True)

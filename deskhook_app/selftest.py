@@ -119,6 +119,11 @@ def run() -> int:
             assert not icons.pixmap(n, theme.INK2, 16).isNull(), n
         from .ui.widgets import app_icon
         assert not app_icon().isNull()
+        if sys.platform == "win32" and getattr(sys, "frozen", False):   # 작업 표시줄 아이콘 경로(exe)
+            from . import taskbar
+            t = taskbar._targets()
+            assert t is not None, "taskbar targets"
+            assert Path(t[1].rsplit(",", 1)[0]).is_file(), t[1]
 
     step("assets", assets)
     step("locales", locales)
