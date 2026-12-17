@@ -39,6 +39,8 @@
   "link.in_use": "In use",
   "link.no_ip": "Couldn't find this PC's network address. Check the Wi-Fi connection.",
   "link.opt_dismiss_phone": "Also clear notifications on the phone when dismissed on a PC",
+  "link.opt_sensitive": "Show the text of verification-code SMS notifications",
+  "link.opt_sensitive_tip": "Android hides the text of notifications that contain a verification code from other apps. When this is on, Deskhook reads the text from the phone's SMS inbox instead.",
   "link.opt_toast": "Show new notifications as Windows notifications",
   "link.paired": "Connected to {name}.",
   "link.remove": "Remove",

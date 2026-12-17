@@ -39,6 +39,8 @@
   "link.in_use": "사용 중",
   "link.no_ip": "이 PC의 네트워크 주소를 찾지 못했어요. Wi-Fi 연결을 확인하세요.",
   "link.opt_dismiss_phone": "PC에서 지운 알림은 폰에서도 지우기",
+  "link.opt_sensitive": "인증번호 문자 알림도 내용 보이기",
+  "link.opt_sensitive_tip": "안드로이드는 인증번호가 든 알림 내용을 다른 앱에 가려서 줘요. 켜면 폰 문자함에서 본문을 찾아 PC에 보여요.",
   "link.opt_toast": "새 알림을 Windows 알림으로 띄우기",
   "link.paired": "{name}에 연결했어요.",
   "link.remove": "빼기",

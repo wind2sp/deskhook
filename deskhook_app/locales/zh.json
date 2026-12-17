@@ -39,6 +39,8 @@
   "link.in_use": "使用中",
   "link.no_ip": "找不到这台电脑的网络地址。请检查 Wi-Fi 连接。",
   "link.opt_dismiss_phone": "在电脑上清除的通知也在手机上清除",
+  "link.opt_sensitive": "验证码短信通知也显示内容",
+  "link.opt_sensitive_tip": "Android 会对其他应用隐藏含验证码的通知内容。开启后，将从手机短信收件箱读取正文并在电脑上显示。",
   "link.opt_toast": "用 Windows 通知显示新通知",
   "link.paired": "已连接到 {name}。",
   "link.remove": "移除",

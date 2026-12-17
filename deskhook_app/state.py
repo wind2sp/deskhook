@@ -10,7 +10,7 @@ import re
 import time
 from collections import OrderedDict, deque
 
-DEFAULT_SETTINGS = {"clip_share": True, "toast": True, "dismiss_on_phone": False, "muted_pkgs": [], "sms_log_days": 30}
+DEFAULT_SETTINGS = {"clip_share": True, "toast": True, "dismiss_on_phone": False, "show_sensitive": False, "muted_pkgs": [], "sms_log_days": 30}
 CLIP_MAX = 1024 * 1024
 
 

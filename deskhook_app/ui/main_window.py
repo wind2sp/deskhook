@@ -1328,9 +1328,16 @@ class MainWindow(QMainWindow):
         self.opt_toast.clicked.connect(lambda c: self.app.set_group_setting("toast", c))
         self.opt_dismiss = QCheckBox(tr("link.opt_dismiss_phone"))
         self.opt_dismiss.clicked.connect(lambda c: self.app.set_group_setting("dismiss_on_phone", c))
+        self.opt_sensitive = QCheckBox(tr("link.opt_sensitive"))
+        self.opt_sensitive.clicked.connect(lambda c: self.app.set_group_setting("show_sensitive", c))
         gv.addWidget(self.opt_toast)
         gv.addSpacing(8)
         gv.addWidget(self.opt_dismiss)
+        gv.addSpacing(8)
+        gv.addWidget(self.opt_sensitive)
+        tip = label(tr("link.opt_sensitive_tip"), "caption", True)
+        tip.setContentsMargins(26, 2, 0, 0)
+        gv.addWidget(tip)
         self.settings_off = label(tr("link.settings_offline"), "caption")
         self.settings_off.setContentsMargins(0, 8, 0, 0)
         gv.addWidget(self.settings_off)
@@ -1467,7 +1474,8 @@ class MainWindow(QMainWindow):
         self.tree.set_rows(rows)
         self.opt_toast.setChecked(bool(st.settings.get("toast", True)))
         self.opt_dismiss.setChecked(bool(st.settings.get("dismiss_on_phone", False)))
-        for wdg in (self.opt_toast, self.opt_dismiss):
+        self.opt_sensitive.setChecked(bool(st.settings.get("show_sensitive", False)))
+        for wdg in (self.opt_toast, self.opt_dismiss, self.opt_sensitive):
             wdg.setEnabled(on)
         self.settings_off.setVisible(not on)
 

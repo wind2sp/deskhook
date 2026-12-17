@@ -23,6 +23,7 @@ class NotifListener : NotificationListenerService() {
 
         private val PHONE_RE = Regex("^[+0-9][0-9 ()\\-]{2,}$")
         private const val TEXT_MAX = 4000
+        private val REDACTED_RE = Regex("민감한 (알림|콘텐츠|내용)|[Ss]ensitive notification|機密.*通知|敏感.*通知")
 
         fun connected(): Boolean = instance != null
 
@@ -94,7 +95,7 @@ class NotifListener : NotificationListenerService() {
     fun toJson(sbn: StatusBarNotification): JSONObject? {
         if (skip(sbn)) return null
         val ex = sbn.notification.extras ?: return null
-        val title = (ex.getCharSequence(Notification.EXTRA_TITLE_BIG) ?: ex.getCharSequence(Notification.EXTRA_TITLE))
+        var title = (ex.getCharSequence(Notification.EXTRA_TITLE_BIG) ?: ex.getCharSequence(Notification.EXTRA_TITLE))
             ?.toString()?.trim().orEmpty()
         var text = (ex.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: ex.getCharSequence(Notification.EXTRA_TEXT))
             ?.toString()?.trim().orEmpty()
@@ -104,6 +105,15 @@ class NotifListener : NotificationListenerService() {
             }
         }
         if (title.isEmpty() && text.isEmpty()) return null
+        var from = smsFrom(sbn, title)
+        // 안드로이드 15+는 인증번호가 든 알림 내용(제목까지)을 가려서 준다. 설정이 켜져 있으면 문자함에서 찾아 채운다.
+        if (isRedacted(text) && isSmsApp(sbn) && Store.settings().optBoolean("show_sensitive", false)) {
+            fillFromInbox(sbn.postTime, from)?.let { (addr, body) ->
+                text = body
+                if (from == null && addr.isNotEmpty()) from = addr
+                if (title.isEmpty()) title = addr
+            }
+        }
         if (text.length > TEXT_MAX) text = text.take(TEXT_MAX) + "…"
 
         val o = JSONObject()
@@ -113,8 +123,38 @@ class NotifListener : NotificationListenerService() {
             .put("title", title)
             .put("text", text)
             .put("time", sbn.postTime)
-        smsFrom(sbn, title)?.let { o.put("sms_from", it) }
+        from?.let { o.put("sms_from", it) }
         return o
+    }
+
+    /** 시스템이 가린 알림의 대신 문구인지. 시스템 문구를 먼저 보고, 못 찾으면 흔한 문구로 판단. */
+    private fun isRedacted(text: String): Boolean {
+        if (text.isEmpty()) return false
+        if (redactedTexts.any { it == text }) return true
+        return REDACTED_RE.containsMatchIn(text) && text.length < 60
+    }
+
+    private val redactedTexts: List<String> by lazy {
+        val r = android.content.res.Resources.getSystem()
+        listOf("redacted_notification_message", "redacted_otp_notification_message", "redacted_notification_single_line_text")
+            .mapNotNull { name ->
+                val id = r.getIdentifier(name, "string", "android")
+                if (id == 0) null else try { r.getString(id).trim() } catch (e: Exception) { null }
+            }
+    }
+
+    private fun isSmsApp(sbn: StatusBarNotification): Boolean {
+        val smsPkg = try { Telephony.Sms.getDefaultSmsPackage(this) } catch (e: Exception) { null }
+        return smsPkg != null && sbn.packageName == smsPkg
+    }
+
+    /** 문자 앱이 문자함에 쓰기 전에 알림이 먼저 올 수 있어 잠깐 몇 번 다시 본다. */
+    private fun fillFromInbox(postTime: Long, from: String?): Pair<String, String>? {
+        repeat(4) { i ->
+            Inbox.incoming(this, postTime, from)?.let { return it }
+            if (i < 3) Thread.sleep(400)
+        }
+        return null
     }
 
     private val labels = HashMap<String, String>()

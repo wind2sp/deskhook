@@ -39,6 +39,8 @@
   "link.in_use": "使用中",
   "link.no_ip": "このPCのネットワークアドレスが見つかりませんでした。Wi-Fiの接続を確認してください。",
   "link.opt_dismiss_phone": "PCで消去した通知はスマートフォンでも消去する",
+  "link.opt_sensitive": "認証コードのSMS通知も内容を表示する",
+  "link.opt_sensitive_tip": "Android は認証コードを含む通知の内容をほかのアプリから隠します。オンにすると、スマートフォンのSMSから本文を読んでPCに表示します。",
   "link.opt_toast": "新しい通知をWindowsの通知で表示する",
   "link.paired": "{name}に接続しました。",
   "link.remove": "グループから外す",

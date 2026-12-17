@@ -25,6 +25,7 @@ object Proto {
         .put("clip_share", true)
         .put("toast", true)
         .put("dismiss_on_phone", false)
+        .put("show_sensitive", false)
         .put("muted_pkgs", JSONArray())
         .put("sms_log_days", 30)
 
@@ -55,7 +56,7 @@ object Proto {
             val k = it.next()
             val v = patch.opt(k)
             when (k) {
-                "clip_share", "toast", "dismiss_on_phone" -> if (v is Boolean) out.put(k, v)
+                "clip_share", "toast", "dismiss_on_phone", "show_sensitive" -> if (v is Boolean) out.put(k, v)
                 "muted_pkgs" -> if (v is JSONArray) {
                     val clean = JSONArray()
                     val seen = HashSet<String>()

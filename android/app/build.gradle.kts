@@ -14,8 +14,8 @@ android {
         applicationId = APP_ID
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.1.8"
+        versionCode = 9
+        versionName = "0.1.9"
     }
 
     buildTypes {

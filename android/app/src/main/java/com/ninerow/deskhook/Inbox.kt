@@ -86,6 +86,34 @@ object Inbox {
         return out
     }
 
+    /**
+     * around(알림 시각) 전 2분 안에 받은 문자 중 가장 최근 것의 (보낸 번호, 본문). from이 있으면 그 번호(숫자만 비교)로 좁힌다.
+     * 안드로이드가 인증번호 알림 내용을 가렸을 때 문자함에서 본문을 찾는 데 쓴다. 없으면 null.
+     */
+    fun incoming(ctx: Context, around: Long, from: String?): Pair<String, String>? {
+        if (!canSms(ctx)) return null
+        val want = from?.filter { it.isDigit() }?.takeLast(8).orEmpty()
+        try {
+            ctx.contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY),
+                "${Telephony.Sms.TYPE} = 1 AND ${Telephony.Sms.DATE} >= ? AND ${Telephony.Sms.DATE} <= ?",
+                arrayOf((around - 120_000).toString(), (around + 5_000).toString()),  // 알림보다 먼저 받은 것(시계 오차 5초)
+                "${Telephony.Sms.DATE} DESC LIMIT 20",
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val raw = c.getString(0).orEmpty()
+                    if (want.isNotEmpty() && !raw.filter { it.isDigit() }.endsWith(want)) continue
+                    val body = c.getString(1)?.trim().orEmpty()
+                    if (body.isNotEmpty()) return raw to body
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("Deskhook", "sms lookup failed", e)
+        }
+        return null
+    }
+
     /** 이름이 있는 연락처의 전화번호: [{n: 이름, p: [번호…]}] */
     fun contacts(ctx: Context): JSONArray {
         val byName = LinkedHashMap<String, MutableSet<String>>()
