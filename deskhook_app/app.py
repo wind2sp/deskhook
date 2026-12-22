@@ -176,7 +176,8 @@ class DeskhookApp(QObject):
                 self.set_clipboard(self.state.clip.get("text") or "")
             elif todo == "toast":
                 n = self.state.notifs.get(data.get("key"), {})
-                self.notify(n.get("text") or "", n.get("title") or n.get("app") or tr("app.brand"),
+                title, icon = self._toast_head(n)
+                self.notify(n.get("text") or "", title, icon=icon,
                             target=("sms", n["sms_from"]) if n.get("sms_from") else ("notifs",))
         self.refresh()
 
@@ -317,11 +318,25 @@ class DeskhookApp(QObject):
         if getattr(self.cfg, "download_moved", ""):
             self.notify(tr("files.folder_moved", path=self.cfg["download_dir"]))
 
-    def notify(self, msg: str, title: str | None = None, target: tuple | None = None):
+    @staticmethod
+    def _toast_head(n: dict):
+        """폰 알림의 PC 알림 제목과 그림: 어느 앱에서 왔는지 보이게 '앱 · 제목', 그림은 알림 목록과 같은 앱 타일."""
+        from .ui import art, theme
+        from PySide6.QtGui import QIcon
+        app = (n.get("app") or n.get("pkg") or "").strip()
+        title = (n.get("title") or "").strip()
+        head = f"{app} · {title}" if app and title and title != app else (title or app or tr("app.brand"))
+        if n.get("sms_from"):
+            pm = art.tile_pixmap("sms", px=64, color=theme.ACCENT, icon="message")
+        else:
+            pm = art.tile_pixmap(n.get("pkg") or app or "?", app or "?", px=64)
+        return head, QIcon(pm)
+
+    def notify(self, msg: str, title: str | None = None, target: tuple | None = None, icon=None):
         """오른쪽 아래 알림. target은 알림을 눌렀을 때 열 곳: ("sms", 번호) · ("notifs",) · ("files",) · ("link",)."""
         if QSystemTrayIcon.supportsMessages():
             self._toast_target = target    # Windows는 마지막 알림만 보이므로 마지막 것만 기억한다
-            self.tray.showMessage(title or tr("app.brand"), msg, app_icon(), 5000)
+            self.tray.showMessage(title or tr("app.brand"), msg, icon or app_icon(), 5000)
 
     def _toast_clicked(self):
         target, self._toast_target = self._toast_target, None
