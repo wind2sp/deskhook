@@ -105,6 +105,18 @@ object Hub : PcLink.Events {
 
     fun kickAll() = links.values.forEach { it.kick() }
 
+    /**
+     * 앱 화면을 열었을 때: 끊긴 PC가 있으면 1분 차례를 기다리지 않고 바로 다시 붙어 보고, 주소가 바뀌었으면 찾아 고친다.
+     * 서비스가 막 다시 켜지는 중일 수 있어 잠깐 뒤에 한다.
+     */
+    fun refindNow() {
+        if (Store.pcs().none { !it.needsPair && !isOnline(it.id) }) return
+        timer.schedule({
+            kickAll()
+            io.execute { refindMovedPcs() }
+        }, 500, TimeUnit.MILLISECONDS)
+    }
+
     /** 문자·연락처 권한을 막 받았을 때 연결된 PC 모두에 기록을 다시 보낸다. */
     fun resendInbox() {
         for (l in links.values) if (l.online) io.execute { Inbox.sendAll(l) { stamp(it) } }

@@ -156,16 +156,16 @@ class DeskhookApp(QObject):
         data = data or {}
         if kind in ("connected", "disconnected", "paired"):
             if kind == "paired":
-                self.notify(tr("link.paired", name=data.get("name", "")))
+                self.notify(tr("link.paired", name=data.get("name", "")), target=("link",))
             self._send_presence(force=True)
         elif kind == "unpaired":
             self.cfg["devices"] = {}
             self.cfg.save()
             self.state = GroupState(self.cfg["pc_id"])
-            self.notify(tr("link.unpaired"))
+            self.notify(tr("link.unpaired"), target=("link",))
         elif kind == "file_received":
             from pathlib import Path
-            self.notify(tr("files.received", name=Path(data.get("path", "")).name))
+            self.notify(tr("files.received", name=Path(data.get("path", "")).name), target=("files",))
         elif kind == "clip_image":
             self._take_clip_image(data.get("path", ""))
         elif kind == "pair_fail":
@@ -176,7 +176,8 @@ class DeskhookApp(QObject):
                 self.set_clipboard(self.state.clip.get("text") or "")
             elif todo == "toast":
                 n = self.state.notifs.get(data.get("key"), {})
-                self.notify(n.get("text") or "", n.get("title") or n.get("app") or tr("app.brand"))
+                self.notify(n.get("text") or "", n.get("title") or n.get("app") or tr("app.brand"),
+                            target=("sms", n["sms_from"]) if n.get("sms_from") else ("notifs",))
         self.refresh()
 
     def refresh(self):
@@ -308,15 +309,25 @@ class DeskhookApp(QObject):
         m.addAction(tr("tray.quit"), self.quit_app)
         self.tray.setContextMenu(m)
         self._tray_menu = m
+        self._toast_target = None
+        self.tray.messageClicked.connect(self._toast_clicked)
         self.tray.activated.connect(lambda r: self.bring_to_front() if r == QSystemTrayIcon.Trigger else None)
         self.tray.show()
         self.refresh()
         if getattr(self.cfg, "download_moved", ""):
             self.notify(tr("files.folder_moved", path=self.cfg["download_dir"]))
 
-    def notify(self, msg: str, title: str | None = None):
+    def notify(self, msg: str, title: str | None = None, target: tuple | None = None):
+        """오른쪽 아래 알림. target은 알림을 눌렀을 때 열 곳: ("sms", 번호) · ("notifs",) · ("files",) · ("link",)."""
         if QSystemTrayIcon.supportsMessages():
+            self._toast_target = target    # Windows는 마지막 알림만 보이므로 마지막 것만 기억한다
             self.tray.showMessage(title or tr("app.brand"), msg, app_icon(), 5000)
+
+    def _toast_clicked(self):
+        target, self._toast_target = self._toast_target, None
+        w = self.main_window()
+        w.bring_to_front()
+        w.open_target(target)
 
     # update_ui가 쓰는 것
     def widget(self):

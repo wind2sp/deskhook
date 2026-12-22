@@ -62,6 +62,7 @@ class MainActivity : Activity() {
         super.onResume()
         Hub.addListener(onHub)
         BridgeService.startIfPaired(this)
+        Hub.refindNow()
         render()
     }
 

@@ -1522,3 +1522,18 @@ class MainWindow(QMainWindow):
         self.setWindowState(self.windowState() & ~Qt.WindowMinimized | Qt.WindowActive)
         self.raise_()
         self.activateWindow()
+
+    def open_target(self, target):
+        """오른쪽 아래 알림을 눌렀을 때: 그 알림의 내용이 있는 화면을 연다(app.notify의 target)."""
+        if not target:
+            return
+        kind = target[0]
+        if kind == "sms" and len(target) > 1 and target[1]:
+            self.reply_to(target[1])
+        elif kind == "notifs":
+            self.go("notifs")
+            self.refresh()
+            self.notif_rows.verticalScrollBar().setValue(0)   # 새 알림은 맨 위
+        elif kind in self.pages:
+            self.go(kind)
+            self.refresh()
