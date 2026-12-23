@@ -127,6 +127,17 @@ _norm = norm_num
 _NOT_SENDER = {"web발신", "국외발신", "국제발신", "해외발신", "광고", "(광고)", "알림", "안내", "공지", "인증", "인증번호", "무료수신거부"}
 
 
+def _notif_preview(text: str, lines: int = 2, chars: int = 160) -> str:
+    """알림 목록에 접어 보일 앞부분: 빈 줄은 빼고 두 줄, 길면 글자 수로 자른다. 다 들어가면 원문 그대로."""
+    kept = [x for x in text.splitlines() if x.strip()]
+    short = "\n".join(kept[:lines])
+    if len(short) > chars:
+        short = short[:chars].rstrip()
+    if short == text.strip():
+        return text
+    return short.rstrip(".…") + "…"
+
+
 def _sender_label(body: str) -> str:
     """'[Web발신]\n[SKT] ...'에서 보낸 곳(SKT). 연락처에 없는 번호의 이름 대신 쓴다."""
     for x in re.findall(r"[\[【]([^\]】\n]{1,16})[\]】]", (body or "")[:80]):
@@ -312,6 +323,7 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
         self._add_pc_open = False
         self._notifs_seen_at = 0          # 알림 화면을 마지막으로 본 때(새 알림 점 기준)
+        self._notif_open: set[str] = set()   # 내용을 펼쳐 둔 알림 key(새로 그려도 유지)
         self._thread = None                # 열린 문자 대화(정규화한 번호), "" = 새 문자
         self._thread_seen: dict[str, int] = {}
 
@@ -542,13 +554,38 @@ class MainWindow(QMainWindow):
         meta = label(appname, "caption")
         col.addWidget(meta)
         if n.get("text"):
-            text = n["text"]
-            lines = text.splitlines()
-            if len(lines) > 2:
-                text = "\n".join(lines[:2]) + "…"
-            body = label(text, "body2", True)
+            full = n["text"]
+            short = _notif_preview(full)
+            key = n["key"]
+            body = label(full if key in self._notif_open else short, "body2", True)
             body.setTextInteractionFlags(Qt.TextSelectableByMouse)
             col.addWidget(body)
+            if short != full:
+                # 긴 내용은 접어 두고, '더 보기'나 본문을 누르면 펼친다(글자를 고르는 중이면 그대로).
+                more = button("", "rowlink")
+                def _sync(b=body, m=more, k=key):
+                    o = k in self._notif_open
+                    b.setText(full if o else short)
+                    m.setText(tr("notif.less") if o else tr("notif.more"))
+                def _toggle(_c=False, b=body, k=key):
+                    if b.hasSelectedText():
+                        return
+                    self._notif_open.symmetric_difference_update({k})
+                    _sync()
+                more.clicked.connect(_toggle)
+                body.setCursor(Qt.PointingHandCursor)
+                orig = body.mouseReleaseEvent
+                def _release(e, _o=orig):
+                    _o(e)
+                    if e.button() == Qt.LeftButton:
+                        _toggle()
+                body.mouseReleaseEvent = _release
+                _sync()
+                ml = QHBoxLayout()
+                ml.setContentsMargins(0, 0, 0, 0)
+                ml.addWidget(more)
+                ml.addStretch(1)
+                col.addLayout(ml)
         h.addLayout(col, 1)
         h.addWidget(_num(_hm(n.get("time")), 44), 0, Qt.AlignTop)
         acts = QWidget()

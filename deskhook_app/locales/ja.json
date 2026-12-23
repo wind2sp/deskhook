@@ -63,6 +63,8 @@
   "notif.dismiss": "消去（グループのすべてのPCから消去されます）",
   "notif.need_pair": "スマートフォンを接続すると、スマートフォンの通知がここに表示されます。",
   "notif.reply": "返信",
+  "notif.more": "続きを表示",
+  "notif.less": "折りたたむ",
   "progress.cancelling": "停止しています…",
   "progress.detail": "{done} / {total} · {speed}/秒 · 残り {left}",
   "pw.hide": "パスワードを隠す",

@@ -63,6 +63,8 @@
   "notif.dismiss": "Dismiss (on every connected PC)",
   "notif.need_pair": "Connect your phone to see its notifications here.",
   "notif.reply": "Reply",
+  "notif.more": "Show more",
+  "notif.less": "Show less",
   "progress.cancelling": "Stopping…",
   "progress.detail": "{done} / {total} · {speed}/s · {left} left",
   "pw.hide": "Hide password",

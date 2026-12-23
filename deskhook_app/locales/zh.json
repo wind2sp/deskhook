@@ -63,6 +63,8 @@
   "notif.dismiss": "清除（组内所有电脑上都会清除）",
   "notif.need_pair": "连接手机后，手机的通知会显示在这里。",
   "notif.reply": "回复",
+  "notif.more": "展开",
+  "notif.less": "收起",
   "progress.cancelling": "正在停止…",
   "progress.detail": "{done} / {total} · {speed}/秒 · 剩余{left}",
   "pw.hide": "隐藏密码",

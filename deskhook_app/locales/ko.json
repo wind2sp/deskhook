@@ -63,6 +63,8 @@
   "notif.dismiss": "지우기 (함께 쓰는 모든 PC에서 지워져요)",
   "notif.need_pair": "폰을 연결하면 폰 알림이 여기에 보여요.",
   "notif.reply": "답장",
+  "notif.more": "더 보기",
+  "notif.less": "접기",
   "progress.cancelling": "멈추는 중…",
   "progress.detail": "{done} / {total} · 초당 {speed} · 남은 시간 {left}",
   "pw.hide": "암호 감추기",
